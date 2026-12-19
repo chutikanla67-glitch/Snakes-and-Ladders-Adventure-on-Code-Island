@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODE ISLAND: บันไดงูตะลุยเกาะโค้ด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- หน้าสร้างตัวละคร -->
+  <section id="setupScreen" class="screen active">
+    <div class="pixel-panel setup-card">
+      <h1 class="pixel-title">CODE ISLAND</h1>
+      <p class="subtitle">บันไดงูตะลุยเกาะโค้ด • 100 ช่อง (วิทยาการคำนวณ ม.1)</p>
+
+      <div class="setup-grid">
+        <div class="preview-box">
+          <canvas id="charPreview" width="144" height="144"></canvas>
+          <button id="btnRandomChar" class="px-btn yellow" type="button">🎲 สุ่มตัวละคร</button>
+        </div>
+
+        <div class="controls-box">
+          <label>ชื่อผู้เล่น
+            <input id="playerName" type="text" maxlength="10" placeholder="เช่น โค้ดดี้" value="โค้ดดี้" />
+          </label>
+
+          <label>ทรงผม
+            <select id="hairStyle">
+              <option value="0">สั้นน่ารัก</option>
+              <option value="1">หน้าม้าตรง</option>
+              <option value="2">ตั้งเท่ ๆ</option>
+              <option value="3">มัดหางม้า</option>
+              <option value="4">บ๊อบสั้น</option>
+              <option value="5">หยิกฟู</option>
+            </select>
+          </label>
+
+          <label>สีผม
+            <input id="hairColor" type="color" value="#5b3a29" />
+          </label>
+
+          <label>ชุดเสื้อผ้า
+            <select id="outfitStyle">
+              <option value="0">ชุดนักผจญภัย</option>
+              <option value="1">ชุดนักเรียน</option>
+              <option value="2">ชุดพ่อมด</option>
+              <option value="3">ชุดเกราะ</option>
+              <option value="4">ฮู้ดสีพาสเทล</option>
+            </select>
+          </label>
+
+          <label>เครื่องประดับ
+            <select id="accessory">
+              <option value="0">ไม่มี</option>
+              <option value="1">แว่นตา</option>
+              <option value="2">หมวกชาวเกาะ</option>
+              <option value="3">โบว์</option>
+              <option value="4">มงกุฎ</option>
+            </select>
+          </label>
+
+          <label>โหมดการเล่น
+            <select id="gameMode">
+              <option value="ai">เล่นคนเดียว vs บอท AI</option>
+              <option value="2">ผลัดกันเล่น 2 คน</option>
+              <option value="3">ผลัดกันเล่น 3 คน</option>
+              <option value="4">ผลัดกันเล่น 4 คน</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="btnStartGame" class="px-btn green" type="button">START • เริ่มผจญภัย</button>
+        <button id="btnOpenGuideTop" class="px-btn purple" type="button">📘 คู่มือการเล่น</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- หน้าเล่นเกม -->
+  <section id="gameScreen" class="screen">
+    <div class="game-layout">
+      <div class="board-wrap pixel-panel">
+        <canvas id="boardCanvas" width="760" height="760"></canvas>
+      </div>
+
+      <aside class="hud-panel pixel-panel">
+        <div class="hud-header">
+          <h2>สถานะผู้เล่น</h2>
+          <button id="btnGuide" class="px-btn yellow sm" type="button">คู่มือ</button>
+        </div>
+
+        <div id="turnBanner" class="turn-banner">ตาของ: -</div>
+        <div id="playerList" class="player-list"></div>
+
+        <div class="dice-controls">
+          <button id="btnRoll" class="px-btn green big" type="button">🎲 ทอยลูกเต๋า</button>
+          <button id="btnRestart" class="px-btn red sm" type="button">เริ่มใหม่</button>
+        </div>
+
+        <div id="logBox" class="log-box">ยินดีต้อนรับสู่ CODE ISLAND!</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Overlay ทอยลูกเต๋าเต็มหน้าจอ -->
+  <div id="diceOverlay" class="overlay hidden">
+    <div class="dice-stage">
+      <div id="diceBig" class="dice-big">?</div>
+      <div id="diceCaption" class="dice-caption">กำลังทอยลูกเต๋า...</div>
+    </div>
+  </div>
+
+  <!-- Modal คำถาม / Debug / คู่มือ / ชัยชนะ -->
+  <div id="modalOverlay" class="overlay hidden">
+    <div class="pixel-panel modal-card">
+      <h3 id="modalTitle">หัวข้อ</h3>
+      <p id="modalBody"></p>
+      <div id="modalChoices" class="choices"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

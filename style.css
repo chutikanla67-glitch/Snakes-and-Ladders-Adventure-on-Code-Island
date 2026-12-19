@@ -1,0 +1,332 @@
+:root {
+  --bg: #d9f4ff;
+  --panel: #fff9e8;
+  --border: #2a1d35;
+  --mint: #89e5c2;
+  --butter: #ffe28a;
+  --green: #7bc950;
+  --yellow: #f7c948;
+  --red: #d9534f;
+  --purple: #827397;
+  --text: #2a1d35;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Kanit", sans-serif;
+  background: radial-gradient(circle at top, #e8fbff, #a9e0f5 75%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 1200px;
+}
+.screen.active {
+  display: block;
+}
+
+/* กรอบหน้าต่างสไตล์ Retro RPG */
+.pixel-panel {
+  background: var(--panel);
+  border: 4px solid var(--border);
+  box-shadow:
+    0 6px 0 var(--border),
+    inset 0 4px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -4px 0 rgba(214, 198, 165, 0.6);
+  padding: 18px;
+}
+
+.pixel-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(20px, 3vw, 32px);
+  text-align: center;
+  color: #2f5d3a;
+  text-shadow: 3px 3px 0 #a3e6b5;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  margin-bottom: 18px;
+  font-weight: 600;
+  color: #4a3f5c;
+}
+
+.setup-card {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: #d8f3e5;
+  border: 4px solid var(--border);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,0.7);
+  padding: 14px;
+}
+
+#charPreview {
+  image-rendering: pixelated;
+  background: #fffdf5;
+  border: 4px solid var(--border);
+  box-shadow: 0 4px 0 rgba(42, 29, 53, 0.25);
+}
+
+.controls-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.controls-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.controls-box input[type="text"],
+.controls-box select {
+  font-family: "Kanit", sans-serif;
+  padding: 8px 10px;
+  border: 3px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,0.08);
+}
+
+/* แก้ช่องเลือกสีผมที่เคยแสดงเป็นขีดเล็ก ๆ */
+.controls-box input[type="color"] {
+  width: 72px;
+  height: 38px;
+  padding: 2px;
+  border: 3px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+}
+
+.setup-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+/* ปุ่ม Pixel Art Stepped Border */
+.px-btn {
+  font-family: "Kanit", sans-serif;
+  font-weight: 700;
+  border: none;
+  margin: 4px;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text);
+  position: relative;
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 3px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border),
+    inset 0 4px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.08s;
+}
+.px-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 1px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.px-btn.green { background: var(--green); color: #16280c; }
+.px-btn.yellow { background: var(--yellow); color: #2a1d35; }
+.px-btn.red { background: var(--red); color: #fff; }
+.px-btn.purple { background: var(--purple); color: #fff; }
+.px-btn.sm { padding: 6px 14px; font-size: 13px; }
+.px-btn.big { width: calc(100% - 8px); font-size: 18px; padding: 14px; }
+.px-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 16px;
+  align-items: start;
+}
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: #4fa3c7;
+}
+
+#boardCanvas {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  image-rendering: pixelated;
+  border: 4px solid var(--border);
+  background: #52a9d6;
+}
+
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.turn-banner {
+  background: var(--butter);
+  border: 3px solid var(--border);
+  padding: 8px 10px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,0.6);
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.player-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 3px solid var(--border);
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.player-card.active {
+  background: #d8f8e1;
+  border-color: #2f855a;
+}
+
+.dice-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.log-box {
+  background: #fff;
+  border: 3px solid var(--border);
+  padding: 10px;
+  font-size: 13px;
+  min-height: 76px;
+  line-height: 1.45;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 18, 35, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 16px;
+}
+.overlay.hidden {
+  display: none;
+}
+
+.dice-stage {
+  text-align: center;
+}
+.dice-big {
+  width: 170px;
+  height: 170px;
+  margin: 0 auto 18px;
+  background: #fff9e8;
+  border: 8px solid var(--border);
+  box-shadow: 0 12px 0 var(--border), inset 0 6px 0 #fff;
+  font-family: "Press Start 2P", monospace;
+  font-size: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2a1d35;
+}
+.dice-big.shake {
+  animation: diceShake 0.14s infinite alternate;
+}
+@keyframes diceShake {
+  from { transform: rotate(-8deg) scale(1.03); }
+  to { transform: rotate(8deg) scale(1.08); }
+}
+.dice-caption {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--border);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+}
+.modal-card h3 {
+  margin-bottom: 8px;
+}
+.modal-card p {
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choices button {
+  text-align: left;
+  width: calc(100% - 8px);
+}
+.modal-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .game-layout,
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
+  .controls-box {
+    grid-template-columns: 1fr;
+  }
+}
