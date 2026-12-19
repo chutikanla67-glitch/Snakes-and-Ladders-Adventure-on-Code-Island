@@ -2,127 +2,2499 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CODE ISLAND: บันไดงูตะลุยเกาะโค้ด</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CODE ISLAND: บันไดงูตะลุยเกาะโค้ด (100 ช่อง)</title>
+  <!-- Google Fonts: Kanit / Prompt / VT323 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Prompt:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+  <!-- PeerJS for Online Multiplayer -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-sky: #bceeff;
+      --bg-mint: #c9f7e3;
+      --bg-butter: #fff3b8;
+      --bg-cream: #fffaf0;
+      --panel-bg: #fffdf5;
+      --ink: #2b1d20;
+      --accent-blue: #6ec6ff;
+      --accent-mint: #6be2b6;
+      --accent-pink: #ff9ec4;
+      --accent-yellow: #ffd966;
+      --accent-purple: #b8a1ff;
+      --accent-red: #ff7b7b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #b6e8ff 0%, #c8f5e8 50%, #fff3c7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .pixel-font {
+      font-family: 'VT323', monospace;
+    }
+
+    .pixel-panel {
+      background: var(--panel-bg);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 6px 0 rgba(43, 29, 32, 0.25), inset 0 4px 0 rgba(255,255,255,0.9);
+      position: relative;
+    }
+
+    .pixel-btn {
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      font-weight: 700;
+      border: 0;
+      border-radius: 0;
+      padding: 10px 18px;
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #181825;
+      background: #f4d378;
+      letter-spacing: 0.3px;
+      /* Stepped pixel-art outline + bevel highlight + bottom inner shadow */
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.22),
+        0 -4px 0 #181825,
+        0 4px 0 #181825,
+        -4px 0 0 #181825,
+        4px 0 0 #181825,
+        0 8px 0 rgba(24, 24, 37, 0.28);
+      margin: 4px;
+      transition: transform 0.06s ease, filter 0.08s ease;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+        0 -4px 0 #181825,
+        0 4px 0 #181825,
+        -4px 0 0 #181825,
+        4px 0 0 #181825;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Reference-matched RPG button palettes */
+    .btn-mint, .btn-start { background: #a8d96c; color: #181825; }
+    .btn-blue, .btn-pause { background: #f4d378; color: #181825; }
+    .btn-pink, .btn-roll { background: #a8d96c; color: #181825; }
+    .btn-purple, .btn-newgame { background: #8f82a8; color: #ffffff; text-shadow: 0 2px 0 #181825; }
+    .btn-red, .btn-stop { background: #d95a5a; color: #ffffff; text-shadow: 0 2px 0 #181825; }
+    .btn-crimson { background: #9e1b1b; color: #ffffff; text-shadow: 0 2px 0 #181825; }
+    .btn-cream { background: #fff6de; color: #181825; }
+
+    .px-icon {
+      display: inline-block;
+      vertical-align: middle;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+      flex-shrink: 0;
+    }
+
+    .px-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 22px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #9e1b1b;
+      text-shadow: 0 2px 0 #181825;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.25),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.35),
+        0 -4px 0 #181825,
+        0 4px 0 #181825,
+        -4px 0 0 #181825,
+        4px 0 0 #181825;
+      margin: 6px auto;
+    }
+
+    .hud-hearts {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      vertical-align: middle;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: #ff9ec4;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    /* Creator Layout */
+    .creator-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .creator-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #b8f0ff 0%, #c8f7d9 70%, #98df8a 100%);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .preview-canvas-wrap {
+      background: rgba(255,255,255,0.6);
+      border: 3px dashed var(--ink);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      height: 200px;
+    }
+
+    .option-group {
+      margin-bottom: 12px;
+    }
+
+    .option-label {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-yellow);
+      box-shadow: 0 3px 0 var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .color-swatch.active {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink);
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .text-input:focus {
+      background: #fffef0;
+      box-shadow: 0 0 0 3px var(--accent-blue);
+    }
+
+    /* Game Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-container {
+      padding: 10px;
+      background: #7cc8ff;
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 rgba(43,29,32,0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    #boardCanvas {
+      width: 100%;
+      max-width: 900px;
+      min-width: 340px;
+      height: auto;
+      display: block;
+      border: 4px solid var(--ink);
+      border-radius: 10px;
+      background: #6ec4ff;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      transition: all 0.2s;
+    }
+
+    .player-card.active-turn {
+      background: #fff7cc;
+      box-shadow: 0 4px 0 var(--ink);
+      transform: translateX(3px);
+    }
+
+    .player-mini-canvas {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #e6f9ff;
+      flex-shrink: 0;
+    }
+
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: linear-gradient(180deg, #fffdf0 0%, #ffeec2 100%);
+    }
+
+    .dice-box {
+      width: 78px;
+      height: 78px;
+      background: #fff;
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      gap: 4px;
+      box-shadow: 0 5px 0 #c9bfa7, 0 7px 0 var(--ink);
+    }
+
+    .pip {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--ink);
+      place-self: center;
+    }
+    .pip.red { background: #e84545; }
+
+    /* Fullscreen Dramatic Dice Roll Overlay */
+    .dice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 28, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .dice-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .dice-overlay-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff8d6;
+      text-shadow: 0 4px 0 #2b1d20, 0 0 18px rgba(255, 224, 102, 0.6);
+      margin-bottom: 24px;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .dice-hero {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(145deg, #ffffff 0%, #fff2d1 100%);
+      border: 8px solid var(--ink);
+      border-radius: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 22px;
+      gap: 8px;
+      box-shadow: 0 16px 0 #bfa97a, 0 22px 0 var(--ink), 0 0 40px rgba(255, 230, 120, 0.5);
+    }
+
+    .dice-hero .pip {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+    }
+
+    .dice-hero.rolling {
+      animation: heroDiceBounce 0.16s infinite alternate;
+    }
+
+    .dice-hero.landed {
+      animation: heroDicePop 0.35s ease forwards;
+      box-shadow: 0 16px 0 #e6b84c, 0 22px 0 var(--ink), 0 0 65px rgba(255, 225, 77, 0.95);
+    }
+
+    @keyframes heroDiceBounce {
+      0% { transform: translateY(-18px) rotate(-14deg) scale(1.06); }
+      100% { transform: translateY(10px) rotate(14deg) scale(0.95); }
+    }
+
+    @keyframes heroDicePop {
+      0% { transform: scale(0.85) rotate(-6deg); }
+      50% { transform: scale(1.18) rotate(3deg); }
+      100% { transform: scale(1.08) rotate(0deg); }
+    }
+
+    .dice-overlay-result {
+      margin-top: 28px;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffd966;
+      text-shadow: 0 4px 0 #2b1d20;
+      min-height: 52px;
+    }
+
+    .log-box {
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      background: #f5fbff;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+    }
+
+    .log-item {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #fff;
+      border: 2px solid rgba(43,29,32,0.15);
+      line-height: 1.35;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 30, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--panel-bg);
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.28);
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: all 0.1s;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: #eef9ff;
+      transform: translateY(-1px);
+    }
+
+    .quiz-option.correct { background: #96f2b4; }
+    .quiz-option.wrong { background: #ffb3b3; }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--accent-blue);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s;
+      text-align: left;
+    }
+
+    .mode-card.active {
+      background: #e4fff3;
+      box-shadow: 0 4px 0 var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .badge-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: #fff5cc;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body>
-  <!-- หน้าสร้างตัวละคร -->
-  <section id="setupScreen" class="screen active">
-    <div class="pixel-panel setup-card">
-      <h1 class="pixel-title">CODE ISLAND</h1>
-      <p class="subtitle">บันไดงูตะลุยเกาะโค้ด • 100 ช่อง (วิทยาการคำนวณ ม.1)</p>
 
-      <div class="setup-grid">
-        <div class="preview-box">
-          <canvas id="charPreview" width="144" height="144"></canvas>
-          <button id="btnRandomChar" class="px-btn yellow" type="button">🎲 สุ่มตัวละคร</button>
-        </div>
-
-        <div class="controls-box">
-          <label>ชื่อผู้เล่น
-            <input id="playerName" type="text" maxlength="10" placeholder="เช่น โค้ดดี้" value="โค้ดดี้" />
-          </label>
-
-          <label>ทรงผม
-            <select id="hairStyle">
-              <option value="0">สั้นน่ารัก</option>
-              <option value="1">หน้าม้าตรง</option>
-              <option value="2">ตั้งเท่ ๆ</option>
-              <option value="3">มัดหางม้า</option>
-              <option value="4">บ๊อบสั้น</option>
-              <option value="5">หยิกฟู</option>
-            </select>
-          </label>
-
-          <label>สีผม
-            <input id="hairColor" type="color" value="#5b3a29" />
-          </label>
-
-          <label>ชุดเสื้อผ้า
-            <select id="outfitStyle">
-              <option value="0">ชุดนักผจญภัย</option>
-              <option value="1">ชุดนักเรียน</option>
-              <option value="2">ชุดพ่อมด</option>
-              <option value="3">ชุดเกราะ</option>
-              <option value="4">ฮู้ดสีพาสเทล</option>
-            </select>
-          </label>
-
-          <label>เครื่องประดับ
-            <select id="accessory">
-              <option value="0">ไม่มี</option>
-              <option value="1">แว่นตา</option>
-              <option value="2">หมวกชาวเกาะ</option>
-              <option value="3">โบว์</option>
-              <option value="4">มงกุฎ</option>
-            </select>
-          </label>
-
-          <label>โหมดการเล่น
-            <select id="gameMode">
-              <option value="ai">เล่นคนเดียว vs บอท AI</option>
-              <option value="2">ผลัดกันเล่น 2 คน</option>
-              <option value="3">ผลัดกันเล่น 3 คน</option>
-              <option value="4">ผลัดกันเล่น 4 คน</option>
-            </select>
-          </label>
+  <!-- Top Navigation Bar -->
+  <div style="max-width:1320px; margin:0 auto; padding:10px 12px 0;">
+    <header class="pixel-panel top-bar">
+      <div class="brand-title">
+        <div class="brand-badge">🏝️ CODE ISLAND</div>
+        <div>
+          <div style="font-weight:700; font-size:1.05rem; line-height:1.1;">บันไดงูตะลุยเกาะโค้ด (100 ช่อง)</div>
+          <div style="font-size:0.78rem; opacity:0.8;">วิทยาการคำนวณ ม.1 • 16-bit Pixel RPG Village</div>
         </div>
       </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="pixel-btn btn-cream" id="btnSound" title="เปิด/ปิดเสียง">🔊 เสียง: เปิด</button>
+        <button class="pixel-btn btn-pause" id="btnGuide">📖 คู่มือการเล่น</button>
+        <button class="pixel-btn btn-stop" id="btnBackMenu" style="display:none;">🏠 เมนูหลัก</button>
+      </div>
+    </header>
+  </div>
 
-      <div class="setup-actions">
-        <button id="btnStartGame" class="px-btn green" type="button">START • เริ่มผจญภัย</button>
-        <button id="btnOpenGuideTop" class="px-btn purple" type="button">📘 คู่มือการเล่น</button>
+  <!-- SCREEN 1: CHARACTER CREATOR & MODE SETUP -->
+  <section id="screenSetup" class="screen active">
+    <div class="creator-layout">
+      <!-- Left: Character Preview -->
+      <div class="pixel-panel preview-box">
+        <div class="tag-pill" style="background:var(--accent-yellow);">✨ ตัวละครของคุณ</div>
+        <div class="preview-canvas-wrap">
+          <canvas id="previewCanvas" width="32" height="32" style="width:160px; height:160px;"></canvas>
+        </div>
+        <div style="width:100%;">
+          <label class="option-label" for="playerNameInput">🏷️ ชื่อตัวละคร</label>
+          <input type="text" id="playerNameInput" class="text-input" maxlength="12" value="นักผจญภัย" placeholder="ใส่ชื่อของคุณ..." />
+        </div>
+        <div style="display:flex; gap:8px; width:100%;">
+          <button class="pixel-btn btn-pause" id="btnRandomChar" style="flex:1;">🎲 สุ่มตัวละคร</button>
+          <button class="pixel-btn btn-newgame" id="btnSaveChar" style="flex:1;">💾 บันทึก</button>
+        </div>
+        <div id="saveToast" style="font-size:0.82rem; font-weight:700; color:#1f7a4c; min-height:18px;"></div>
+      </div>
+
+      <!-- Right: Customizer & Game Mode -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="pixel-panel" style="padding:16px;">
+          <h3 style="margin:0 0 12px; font-size:1.1rem;">🎨 ปรับแต่งตัวละคร (Chibi Pixel Art)</h3>
+
+          <div class="option-group">
+            <div class="option-label">💇 ทรงผม</div>
+            <div class="pill-row" id="hairStyleOptions"></div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label">🎨 สีผม</div>
+            <div class="pill-row" id="hairColorOptions"></div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label">👕 ชุดเสื้อผ้า</div>
+            <div class="pill-row" id="outfitOptions"></div>
+          </div>
+
+          <div class="option-group" style="margin-bottom:0;">
+            <div class="option-label">🎀 เครื่องประดับ</div>
+            <div class="pill-row" id="accessoryOptions"></div>
+          </div>
+        </div>
+
+        <div class="pixel-panel" style="padding:16px;">
+          <h3 style="margin:0 0 8px; font-size:1.1rem;">🎮 เลือกโหมดการเล่น</h3>
+          <div class="mode-grid">
+            <button class="mode-card active" data-mode="solo">
+              <div style="font-weight:700; font-size:1rem;">🤖 เล่นคนเดียว vs บอท AI</div>
+              <div style="font-size:0.82rem; opacity:0.8; margin-top:4px;">ฝึกฝนวิทยาการคำนวณแข่งกับบอทอัจฉริยะ 1–3 ตัว</div>
+            </button>
+            <button class="mode-card" data-mode="local">
+              <div style="font-weight:700; font-size:1rem;">👥 ผลัดกันเล่น (2–4 คน)</div>
+              <div style="font-size:0.82rem; opacity:0.8; margin-top:4px;">เล่นด้วยกันในเครื่องเดียว สนุกได้ทั้งห้องเรียน</div>
+            </button>
+            <button class="mode-card" data-mode="online">
+              <div style="font-weight:700; font-size:1rem;">🌐 ออนไลน์ (PeerJS)</div>
+              <div style="font-size:0.82rem; opacity:0.8; margin-top:4px;">สร้างห้อง/เข้าห้องด้วยรหัส เล่นกับเพื่อนแบบ Real-time</div>
+            </button>
+          </div>
+
+          <div id="modeConfigSolo" style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-weight:700;">จำนวนบอท AI:</span>
+            <button class="pill-btn active" data-bots="1">1 ตัว</button>
+            <button class="pill-btn" data-bots="2">2 ตัว</button>
+            <button class="pill-btn" data-bots="3">3 ตัว</button>
+          </div>
+
+          <div id="modeConfigLocal" style="margin-top:12px; display:none; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-weight:700;">จำนวนผู้เล่น:</span>
+              <button class="pill-btn active" data-locals="2">2 คน</button>
+              <button class="pill-btn" data-locals="3">3 คน</button>
+              <button class="pill-btn" data-locals="4">4 คน</button>
+            </div>
+            <div style="font-size:0.82rem; opacity:0.85;">💡 ตัวละครคนที่ 1 ใช้แบบที่คุณแต่งไว้ ส่วนคนที่ 2–4 จะสุ่มลุคให้ต่างกันและตั้งชื่อเล่นได้ด้านล่าง</div>
+            <div id="localNamesContainer" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px;"></div>
+          </div>
+
+          <div id="modeConfigOnline" style="margin-top:12px; display:none; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="pixel-btn btn-blue" id="btnCreateRoom">🏠 สร้างห้องออนไลน์</button>
+              <span style="font-weight:700;">หรือ</span>
+              <input type="text" id="joinRoomInput" class="text-input" style="max-width:190px;" placeholder="ใส่รหัสห้อง เช่น CODE12" />
+              <button class="pixel-btn btn-mint" id="btnJoinRoom">🚪 เข้าห้อง</button>
+            </div>
+            <div id="onlineStatus" style="font-size:0.88rem; font-weight:700; padding:8px 12px; border:2.5px solid var(--ink); border-radius:8px; background:#f0fbff;">
+              ยังไม่ได้เชื่อมต่อห้องออนไลน์ (ใช้ PeerJS ฟรีไม่ต้องลงทะเบียน)
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button class="pixel-btn btn-start" id="btnStartGame" style="font-size:1.12rem; padding:12px 26px;">
+              ▶ เริ่มเกม / START
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- หน้าเล่นเกม -->
-  <section id="gameScreen" class="screen">
+  <!-- SCREEN 2: MAIN GAME BOARD -->
+  <section id="screenGame" class="screen">
     <div class="game-layout">
-      <div class="board-wrap pixel-panel">
-        <canvas id="boardCanvas" width="760" height="760"></canvas>
+      <!-- Board Area -->
+      <div class="board-container">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+          <div style="background:#fffdf5; border:3px solid #181825; border-radius:4px; padding:4px 12px; font-weight:700; font-size:0.88rem; display:flex; align-items:center; gap:6px;">
+            <span id="legendGoalIcon"></span> เป้าหมาย: ช่อง 100 (หีบสมบัติเกาะโค้ด)
+          </div>
+          <div id="boardLegend" style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.76rem; font-weight:700;">
+            <span class="tag-pill" style="background:#ffe082;">🪜 บันไดโค้ด</span>
+            <span class="tag-pill" style="background:#ff9e9e;">🐍 งูพิกเซล (Debug)</span>
+            <span class="tag-pill" style="background:#90e0ff;">❓ คำถาม</span>
+            <span class="tag-pill" style="background:#d0f0ff;">💎 คริสตัล</span>
+          </div>
+        </div>
+        <canvas id="boardCanvas" width="900" height="840"></canvas>
       </div>
 
-      <aside class="hud-panel pixel-panel">
-        <div class="hud-header">
-          <h2>สถานะผู้เล่น</h2>
-          <button id="btnGuide" class="px-btn yellow sm" type="button">คู่มือ</button>
+      <!-- Sidebar Controls -->
+      <div class="sidebar">
+        <!-- Dice & Action -->
+        <div class="pixel-panel dice-area">
+          <div id="turnBanner" class="tag-pill" style="background:var(--accent-yellow); font-size:0.9rem;">
+            ตาของ: ...
+          </div>
+          <div class="dice-box" id="diceBox" aria-label="ลูกเต๋า"></div>
+          <button class="pixel-btn btn-start" id="btnRollDice" style="width:100%; font-size:1.1rem; padding:12px;">
+            🎲 ทอยลูกเต๋า!
+          </button>
+          <div id="onlineRoomBadge" style="display:none; font-size:0.8rem; font-weight:700; color:#2b5d8a;"></div>
         </div>
 
-        <div id="turnBanner" class="turn-banner">ตาของ: -</div>
-        <div id="playerList" class="player-list"></div>
-
-        <div class="dice-controls">
-          <button id="btnRoll" class="px-btn green big" type="button">🎲 ทอยลูกเต๋า</button>
-          <button id="btnRestart" class="px-btn red sm" type="button">เริ่มใหม่</button>
+        <!-- Players List -->
+        <div class="pixel-panel" style="padding:12px;">
+          <div style="font-weight:700; margin-bottom:8px;">👥 ผู้เล่น & คะแนน</div>
+          <div id="playersList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
-        <div id="logBox" class="log-box">ยินดีต้อนรับสู่ CODE ISLAND!</div>
-      </aside>
+        <!-- Activity Log -->
+        <div class="pixel-panel" style="padding:12px;">
+          <div style="font-weight:700; margin-bottom:6px;">📜 บันทึกการเดินทาง</div>
+          <div class="log-box" id="gameLog"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Overlay ทอยลูกเต๋าเต็มหน้าจอ -->
-  <div id="diceOverlay" class="overlay hidden">
-    <div class="dice-stage">
-      <div id="diceBig" class="dice-big">?</div>
-      <div id="diceCaption" class="dice-caption">กำลังทอยลูกเต๋า...</div>
+  <!-- FULLSCREEN DRAMATIC DICE OVERLAY -->
+  <div class="dice-overlay" id="diceOverlay">
+    <div class="dice-overlay-title" id="diceOverlayTitle">🎲 กำลังทอยลูกเต๋า...</div>
+    <div class="dice-hero" id="diceHero"></div>
+    <div class="dice-overlay-result" id="diceOverlayResult">ลุ้น ๆ ๆ ...</div>
+  </div>
+
+  <!-- MODAL: QUIZ / DEBUG / KNOWLEDGE -->
+  <div class="modal-backdrop" id="modalQuiz">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <span class="tag-pill" id="quizBadge" style="background:var(--accent-blue);">❓ ภารกิจคำถาม</span>
+        <span class="tag-pill" id="quizTopic" style="background:var(--accent-yellow);">หัวข้อ</span>
+      </div>
+      <h3 id="quizTitle" style="margin:0 0 8px; font-size:1.15rem;"></h3>
+      <p id="quizDesc" style="margin:0 0 12px; font-size:0.95rem; line-height:1.45;"></p>
+      <div id="quizOptions"></div>
+      <div id="quizFeedback" style="display:none; margin-top:10px; padding:10px 12px; border:3px solid var(--ink); border-radius:10px; font-size:0.9rem; line-height:1.45;"></div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+        <button class="pixel-btn btn-mint" id="btnQuizContinue" style="display:none;">ตกลง / ไปต่อ ▶</button>
+      </div>
     </div>
   </div>
 
-  <!-- Modal คำถาม / Debug / คู่มือ / ชัยชนะ -->
-  <div id="modalOverlay" class="overlay hidden">
-    <div class="pixel-panel modal-card">
-      <h3 id="modalTitle">หัวข้อ</h3>
-      <p id="modalBody"></p>
-      <div id="modalChoices" class="choices"></div>
-      <div id="modalFooter" class="modal-footer"></div>
+  <!-- MODAL: GUIDE -->
+  <div class="modal-backdrop" id="modalGuide">
+    <div class="modal-card">
+      <h2 style="margin:0 0 10px;">📖 คู่มือการเล่น CODE ISLAND (100 ช่อง)</h2>
+      <div style="font-size:0.92rem; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
+        <p style="margin:0;"><strong>🎯 เป้าหมาย:</strong> ทอยลูกเต๋าเดินจากช่อง <strong>1</strong> ไปถึงช่อง <strong>100</strong> ให้ได้ก่อนใคร พร้อมสะสมคริสตัลความรู้วิทยาการคำนวณ ม.1</p>
+        <div style="padding:10px; border:2.5px solid var(--ink); border-radius:10px; background:#fff9e0;">
+          <div>🪜 <strong>ช่องบันได (ทางลัดโค้ด):</strong> ตกแล้วขึ้นไปยังช่องที่สูงกว่า พร้อมการ์ดความรู้สั้น ๆ</div>
+          <div>🐍 <strong>ช่องงูพิกเซล (Bug Trap):</strong> มีโอกาสตอบคำถาม <strong>Debug แก้บั๊ก</strong> หากตอบถูกจะกันงูได้! หากตอบผิดจะลื่นลงตามตัวงู</div>
+          <div>❓ <strong>ช่องคำถาม:</strong> ตอบคำถามวิทยาการคำนวณ ม.1 ถูกได้ <strong>+2 คริสตัล</strong></div>
+          <div>💎 <strong>ช่องคริสตัล:</strong> รับโบนัส <strong>+3 คริสตัล</strong> ทันที!</div>
+        </div>
+        <p style="margin:0;"><strong>🌐 โหมดออนไลน์ (PeerJS):</strong> คนหนึ่งกด <em>สร้างห้องออนไลน์</em> แล้วส่งรหัสห้องให้เพื่อน เพื่อนกรอกรหัสแล้วกด <em>เข้าห้อง</em> ระบบจะซิงค์ตัวละครและตาเดินให้แบบ Real-time</p>
+      </div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+        <button class="pixel-btn btn-blue" id="btnCloseGuide">เข้าใจแล้ว!</button>
+      </div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- MODAL: GAME OVER -->
+  <div class="modal-backdrop" id="modalWin">
+    <div class="modal-card" style="text-align:center;">
+      <div id="winTrophyIcon" style="margin-bottom:6px; display:flex; justify-content:center;"></div>
+      <div class="px-banner" id="winTitle" style="font-size:1.35rem;">GAME OVER</div>
+      <p id="winSubtitle" style="margin:8px 0 14px; font-size:0.98rem; font-weight:600;"></p>
+      <div id="winScores" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; text-align:left;"></div>
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; margin-bottom:8px;">🏅 เหรียญตราความรู้ที่ได้รับ</div>
+        <div id="winBadges" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;"></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="pixel-btn btn-newgame" id="btnPlayAgain">🔄 NEW GAME</button>
+        <button class="pixel-btn btn-stop" id="btnWinMenu">🏠 เมนูหลัก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API - Pixel Chiptune SFX)
+    // =========================================================================
+    // Hand-crafted crisp pixel-art SVG icons (matching reference style)
+    const PX_SVG = {
+      diamond: (sz = 18) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M4 2h8l3 4-7 8-7-8z" fill="#181825"/><path d="M5 3h6l2 3H3z" fill="#a8f0ff"/><path d="M3 6h10l-5 6z" fill="#2cc5ff"/><path d="M6 6h4l-2 6z" fill="#0095e8"/><rect x="5" y="4" width="2" height="1" fill="#ffffff"/></svg>`,
+      trophy: (sz = 20) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h10v2h2v4h-2v2h-3v2h2v2H4v-2h2v-2H3V8H1V4h2z" fill="#181825"/><rect x="4" y="3" width="8" height="6" fill="#ffd43b"/><rect x="5" y="4" width="2" height="4" fill="#fff3bf"/><rect x="2" y="5" width="2" height="2" fill="#ffd43b"/><rect x="12" y="5" width="2" height="2" fill="#ffd43b"/><rect x="7" y="9" width="2" height="3" fill="#f08c00"/><rect x="5" y="12" width="6" height="1" fill="#ffd43b"/></svg>`,
+      heartFull: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h3v1h4V2h3v1h1v4h-1v2h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V7H2V3h1z" fill="#181825"/><path d="M3 3h3v1h4V3h3v4h-1v2h-1v1H9v1H7v-1H5V9H4V7H3z" fill="#e04f4f"/><rect x="4" y="4" width="2" height="2" fill="#ff9e9e"/></svg>`,
+      heartHalf: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h3v1h4V2h3v1h1v4h-1v2h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V7H2V3h1z" fill="#181825"/><path d="M3 3h3v1h4V3h3v4h-1v2h-1v1H9v1H7v-1H5V9H4V7H3z" fill="#f5f5f5"/><path d="M3 3h3v1h2v7H7v-1H5V9H4V7H3z" fill="#e04f4f"/></svg>`,
+      heartEmpty: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h3v1h4V2h3v1h1v4h-1v2h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V7H2V3h1z" fill="#181825"/><path d="M3 3h3v1h4V3h3v4h-1v2h-1v1H9v1H7v-1H5V9H4V7H3z" fill="#ffffff"/></svg>`,
+      chest: (sz = 18) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="3" width="14" height="11" fill="#181825"/><rect x="2" y="4" width="12" height="4" fill="#4f46e5"/><rect x="2" y="8" width="12" height="5" fill="#d97706"/><rect x="2" y="7" width="12" height="2" fill="#facc15"/><rect x="7" y="6" width="2" height="4" fill="#fef08a"/></svg>`,
+      coin: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" fill="#181825"/><circle cx="8" cy="8" r="5" fill="#fcc419"/><rect x="7" y="5" width="2" height="6" fill="#d9480f"/><rect x="6" y="6" width="1" height="1" fill="#d9480f"/></svg>`,
+      shield: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M3 2h10v7l-5 5-5-5z" fill="#181825"/><path d="M4 3h8v5l-4 4-4-4z" fill="#dee2e6"/><rect x="7" y="4" width="2" height="6" fill="#868e96"/><rect x="5" y="6" width="6" height="2" fill="#868e96"/></svg>`,
+      sword: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M12 2h2v2l-5 5 1 1-1 1-1-1-2 2-1 2H3v-2l2-1 2-2-1-1 1-1 1 1z" fill="#181825"/><path d="M12 3h1v1l-4 4-1-1z" fill="#f1f5f9"/><rect x="6" y="8" width="2" height="2" fill="#ffd43b"/><rect x="4" y="10" width="2" height="2" fill="#92400e"/></svg>`,
+      potionRed: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M6 1h4v3h1l2 4v5H3V8l2-4h1z" fill="#181825"/><rect x="7" y="2" width="2" height="2" fill="#b45309"/><rect x="4" y="8" width="8" height="4" fill="#ef4444"/><rect x="5" y="6" width="6" height="2" fill="#e0f2fe"/></svg>`,
+      potionYellow: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M6 1h4v3h1l2 4v5H3V8l2-4h1z" fill="#181825"/><rect x="7" y="2" width="2" height="2" fill="#b45309"/><rect x="4" y="8" width="8" height="4" fill="#facc15"/><rect x="5" y="6" width="6" height="2" fill="#e0f2fe"/></svg>`,
+      potionBlue: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M6 1h4v3h1l2 4v5H3V8l2-4h1z" fill="#181825"/><rect x="7" y="2" width="2" height="2" fill="#b45309"/><rect x="4" y="8" width="8" height="4" fill="#38bdf8"/><rect x="5" y="6" width="6" height="2" fill="#e0f2fe"/></svg>`,
+      mushroom: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M4 3h8v2h2v4h-3v5H5V9H2V5h2z" fill="#181825"/><rect x="3" y="5" width="10" height="3" fill="#65a30d"/><rect x="5" y="4" width="6" height="2" fill="#84cc16"/><rect x="4" y="6" width="2" height="1" fill="#ffffff"/><rect x="9" y="5" width="2" height="1" fill="#ffffff"/><rect x="6" y="9" width="4" height="4" fill="#fef3c7"/></svg>`,
+      apple: (sz = 16) => `<svg class="px-icon" width="${sz}" height="${sz}" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="1" width="2" height="3" fill="#181825"/><path d="M3 4h10v2h1v5h-2v3H4v-3H2V6h1z" fill="#181825"/><rect x="4" y="5" width="8" height="7" fill="#ef4444"/><rect x="5" y="6" width="2" height="2" fill="#fca5a5"/></svg>`
+    };
+
+    function renderHeartsHTML(lives = 3, maxLives = 3) {
+      let html = '<span class="hud-hearts">';
+      for (let i = 1; i <= maxLives; i++) {
+        if (lives >= i) html += PX_SVG.heartFull(14);
+        else if (lives >= i - 0.5) html += PX_SVG.heartHalf(14);
+        else html += PX_SVG.heartEmpty(14);
+      }
+      return html + '</span>';
+    }
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration = 0.09, type = 'square', gainVal = 0.06, slideTo = null) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.06, 'square', 0.05),
+      diceTick: (i = 0) => playTone(320 + (i * 22) % 340, 0.05, 'triangle', 0.07),
+      diceLand: () => {
+        playTone(587, 0.1, 'square', 0.07);
+        setTimeout(() => playTone(880, 0.18, 'triangle', 0.08), 80);
+      },
+      step: () => playTone(420, 0.09, 'square', 0.045, 580),
+      ladder: () => {
+        [330, 440, 554, 660].forEach((f, i) => setTimeout(() => playTone(f, 0.1, 'square', 0.05), i * 70));
+      },
+      snake: () => {
+        [440, 370, 293, 220].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sawtooth', 0.05), i * 80));
+      },
+      correct: () => {
+        [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'triangle', 0.07), i * 80));
+      },
+      wrong: () => playTone(180, 0.28, 'sawtooth', 0.06, 110),
+      crystal: () => {
+        [880, 1174, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sine', 0.07), i * 65));
+      },
+      win: () => {
+        [523, 659, 784, 1046, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'square', 0.06), i * 110));
+      }
+    };
+
+    // =========================================================================
+    // 2. KNOWLEDGE BANK (วิทยาการคำนวณ ม.1 - 15 ข้อ)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        topic: "อัลกอริทึม",
+        q: "ข้อใดหมายถึง 'อัลกอริทึม' (Algorithm) ได้ถูกต้องที่สุด?",
+        choices: [
+          "ลำดับขั้นตอนการแก้ปัญหาที่ชัดเจนและทำตามได้",
+          "โปรแกรมสำหรับวาดภาพกราฟิกในคอมพิวเตอร์",
+          "อุปกรณ์ฮาร์ดแวร์สำหรับเชื่อมต่ออินเทอร์เน็ต",
+          "รหัสผ่านสำหรับเข้าใช้งานโซเชียลมีเดีย"
+        ],
+        ans: 0,
+        explain: "อัลกอริทึมคือลำดับขั้นตอนการแก้ปัญหาอย่างมีระบบ ชัดเจน และสิ้นสุดได้"
+      },
+      {
+        topic: "การแยกย่อยปัญหา",
+        q: "การแบ่งงาน 'จัดงานกีฬาสี' ออกเป็น ฝ่ายสถานที่ ฝ่ายอาหาร ฝ่ายกีฬา เป็นทักษะใด?",
+        choices: [
+          "การแยกย่อยปัญหา (Decomposition)",
+          "การหารูปแบบ (Pattern Recognition)",
+          "การคิดเชิงนามธรรม (Abstraction)",
+          "การวนซ้ำ (Loop)"
+        ],
+        ans: 0,
+        explain: "การแยกย่อยปัญหาคือการแตกปัญหาใหญ่ให้เป็นส่วนย่อย ๆ เพื่อจัดการได้ง่ายขึ้น"
+      },
+      {
+        topic: "การหารูปแบบ",
+        q: "พิจารณาชุดตัวเลข 2, 4, 8, 16, ... ตัวเลขถัดไปคือข้อใด และใช้แนวคิดใด?",
+        choices: [
+          "32 ใช้การหารูปแบบ (Pattern Recognition)",
+          "20 ใช้การคิดเชิงนามธรรม (Abstraction)",
+          "18 ใช้การแยกย่อยปัญหา (Decomposition)",
+          "64 ใช้การแก้จุดบกพร่อง (Debugging)"
+        ],
+        ans: 0,
+        explain: "รูปแบบคือการคูณ 2 ไปเรื่อย ๆ ดังนั้น 16 × 2 = 32"
+      },
+      {
+        topic: "การคิดเชิงนามธรรม",
+        q: "ในการทำแผนที่รถไฟฟ้า เราเน้นแสดงแค่เส้นทางและสถานี โดยตัดรายละเอียดต้นไม้หรือสีตึกออก เรียกว่าอะไร?",
+        choices: [
+          "การคิดเชิงนามธรรม (Abstraction)",
+          "การวนซ้ำ (Loop)",
+          "การแก้จุดบกพร่อง (Debugging)",
+          "ความปลอดภัยดิจิทัล"
+        ],
+        ans: 0,
+        explain: "การคิดเชิงนามธรรมคือการคัดเลือกเฉพาะข้อมูลที่จำเป็นต่อการแก้ปัญหา"
+      },
+      {
+        topic: "ผังงาน (Flowchart)",
+        q: "สัญลักษณ์รูป 'สี่เหลี่ยมข้าวหลามตัด (Diamond)' ในผังงานหมายถึงอะไร?",
+        choices: [
+          "การตัดสินใจ / ตรวจสอบเงื่อนไข",
+          "จุดเริ่มต้นหรือจุดสิ้นสุด",
+          "การประมวลผลหรือคำนวณ",
+          "การแสดงผลออกทางหน้าจอ"
+        ],
+        ans: 0,
+        explain: "สี่เหลี่ยมข้าวหลามตัดใช้แทนเงื่อนไขที่มีทางเลือก เช่น ใช่/ไม่ใช่"
+      },
+      {
+        topic: "การแก้จุดบกพร่อง (Debugging)",
+        q: "เมื่อเขียนโปรแกรมแล้วผลลัพธ์ไม่ตรงตามต้องการ ขั้นตอนแรกในการ Debug ควรทำอย่างไร?",
+        choices: [
+          "ตรวจสอบโค้ดและลำดับการทำงานทีละบรรทัด",
+          "ลบโปรแกรมทิ้งแล้วซื้อคอมพิวเตอร์ใหม่",
+          "ปิดหน้าจอแล้วรอให้หายเอง",
+          "สุ่มกดปุ่มบนคีย์บอร์ดไปเรื่อย ๆ"
+        ],
+        ans: 0,
+        explain: "Debugging คือการไล่หาสาเหตุของข้อผิดพลาดอย่างเป็นระบบและแก้ไขให้ถูกต้อง"
+      },
+      {
+        topic: "ความปลอดภัยดิจิทัล",
+        q: "รหัสผ่านในข้อใดมีความปลอดภัยสูงที่สุด?",
+        choices: [
+          "C0d3!sl@nd#26",
+          "12345678",
+          "password",
+          "สมชาย123"
+        ],
+        ans: 0,
+        explain: "รหัสผ่านที่ปลอดภัยควรยาว ผสมตัวพิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และสัญลักษณ์พิเศษ"
+      },
+      {
+        topic: "ความปลอดภัยดิจิทัล",
+        q: "หากได้รับข้อความแจ้งว่า 'คุณถูกรางวัลใหญ่ กรุณากดลิงก์และกรอกรหัสผ่าน' ควรทำอย่างไร?",
+        choices: [
+          "ไม่กดลิงก์ และตรวจสอบจากแหล่งที่เชื่อถือได้",
+          "รีบกรอกรหัสผ่านทันทีกลัวหมดสิทธิ์",
+          "ส่งต่อให้เพื่อนทุกคนในกลุ่มแชท",
+          "ส่งรูปบัตรประชาชนให้ผู้ส่งข้อความ"
+        ],
+        ans: 0,
+        explain: "นี่คือการหลอกลวงแบบ Phishing ไม่ควรกดลิงก์หรือเปิดเผยข้อมูลส่วนตัว"
+      },
+      {
+        topic: "ข้อมูลและสารสนเทศ",
+        q: "ข้อใดคือความแตกต่างระหว่าง 'ข้อมูล (Data)' และ 'สารสนเทศ (Information)'?",
+        choices: [
+          "ข้อมูลคือข้อเท็จจริงดิบ สารสนเทศคือข้อมูลที่ผ่านการประมวลผลแล้ว",
+          "ข้อมูลเก็บในคอมพิวเตอร์ สารสนเทศเก็บในสมุดเท่านั้น",
+          "ข้อมูลถูกต้องเสมอ ส่วนสารสนเทศผิดเสมอ",
+          "ทั้งสองคำมีความหมายเหมือนกันทุกประการ"
+        ],
+        ans: 0,
+        explain: "เช่น คะแนนสอบแต่ละคนคือข้อมูล ส่วนค่าเฉลี่ยคะแนนทั้งห้องคือสารสนเทศ"
+      },
+      {
+        topic: "การวนซ้ำ (Loop)",
+        q: "คำสั่งใดเหมาะที่สุดสำหรับการสั่งให้หุ่นยนต์เดินไปข้างหน้าซ้ำ ๆ 10 ครั้ง?",
+        choices: [
+          "ใช้โครงสร้างการวนซ้ำ (Loop)",
+          "ใช้โครงสร้างเงื่อนไข (If-Else) อย่างเดียว",
+          "ปิดเครื่องหุ่นยนต์แล้วเปิดใหม่ 10 ครั้ง",
+          "เขียนข้อความอธิบายสีของหุ่นยนต์"
+        ],
+        ans: 0,
+        explain: "Loop ช่วยลดการเขียนคำสั่งซ้ำซ้อนและทำให้โปรแกรมกระชับขึ้น"
+      },
+      {
+        topic: "เงื่อนไข (Condition)",
+        q: "คำสั่ง 'ถ้าฝนตก ให้กางร่ม ไม่เช่นนั้น ไม่ต้องกางร่ม' ตรงกับโครงสร้างใด?",
+        choices: [
+          "If - Else (เงื่อนไขแบบมีทางเลือก)",
+          "Loop (การวนซ้ำ)",
+          "Array (ข้อมูลชุด)",
+          "Sequence (ลำดับตรงอย่างเดียว)"
+        ],
+        ans: 0,
+        explain: "If-Else ใช้ตัดสินใจเลือกทำงานอย่างใดอย่างหนึ่งตามเงื่อนไขที่กำหนด"
+      },
+      {
+        topic: "ผังงาน (Flowchart)",
+        q: "สัญลักษณ์รูป 'วงรี / สี่เหลี่ยมมุมมน' (Terminator) ในผังงานใช้ทำอะไร?",
+        choices: [
+          "แสดงจุดเริ่มต้น (Start) และจุดสิ้นสุด (End)",
+          "แสดงการรับข้อมูลจากคีย์บอร์ด",
+          "แสดงการคำนวณบวก ลบ คูณ หาร",
+          "แสดงการเชื่อมต่อข้ามหน้ากระดาษ"
+        ],
+        ans: 0,
+        explain: "ทุกผังงานที่ดีควรมีจุดเริ่มต้นและจุดสิ้นสุดอย่างชัดเจน"
+      },
+      {
+        topic: "การแก้จุดบกพร่อง (Debugging)",
+        q: "ถ้าโปรแกรมคำนวณพื้นที่สี่เหลี่ยมผืนผ้าได้คำตอบเป็น 'กว้าง + ยาว' แทนที่จะเป็น 'กว้าง × ยาว' เกิดจากข้อผิดพลาดแบบใด?",
+        choices: [
+          "Logic Error (ข้อผิดพลาดทางตรรกะ)",
+          "จอภาพเสีย",
+          "สายไฟหลุด",
+          "ไวรัสคอมพิวเตอร์"
+        ],
+        ans: 0,
+        explain: "โปรแกรมทำงานได้ไม่เด้ง แต่สูตรผิด ทำให้ผลลัพธ์ไม่ถูกต้อง เรียกว่า Logic Error"
+      },
+      {
+        topic: "ข้อมูลและสารสนเทศ",
+        q: "ข้อใดเป็นการรวบรวมข้อมูลที่ 'น่าเชื่อถือ' ที่สุดสำหรับทำรายงานวิทยาศาสตร์?",
+        choices: [
+          "บทความจากเว็บไซต์หน่วยงานราชการหรือสถาบันวิจัย",
+          "โพสต์ที่ไม่ระบุแหล่งที่มาในโซเชียลมีเดีย",
+          "คำบอกเล่าจากข่าวลือในกลุ่มแชท",
+          "ข้อความโฆษณาสินค้า"
+        ],
+        ans: 0,
+        explain: "ควรตรวจสอบผู้เขียน แหล่งที่มา และความทันสมัยของข้อมูลก่อนนำไปใช้"
+      },
+      {
+        topic: "อัลกอริทึม",
+        q: "ข้อใดเป็นลำดับขั้นตอนการต้มมาม่า (รหัสลำลอง) ที่ถูกต้อง?",
+        choices: [
+          "ต้มน้ำให้เดือด -> ใส่เส้นและเครื่องปรุง -> รอสุก -> ปิดไฟ",
+          "ใส่เครื่องปรุง -> ปิดไฟ -> ต้มน้ำ -> กินได้เลย",
+          "ปิดไฟ -> รอสุก -> ซื้อเส้น -> ต้มน้ำ",
+          "กินได้เลย -> ต้มน้ำ -> ใส่เส้น"
+        ],
+        ans: 0,
+        explain: "อัลกอริทึมต้องเรียงลำดับก่อนหลังให้ถูกต้องจึงจะได้ผลลัพธ์ที่ต้องการ"
+      }
+    ];
+
+    const LADDER_TIPS = [
+      { title: "ทางลัดอัลกอริทึม!", tip: "การวางแผนเป็นขั้นตอนก่อนลงมือทำ ช่วยประหยัดเวลาและลดข้อผิดพลาดได้มากเหมือนเดินขึ้นสะพานลัด!" },
+      { title: "พลังแห่ง Loop!", tip: "คำสั่งที่ต้องทำซ้ำหลายครั้ง ใช้ Loop แทนการเขียนซ้ำ จะทำให้โค้ดสั้น อ่านง่าย และแก้ไขสะดวกขึ้น" },
+      { title: "แยกย่อยปัญหาได้ไว!", tip: "เมื่อเจอปัญหาใหญ่ อย่าตกใจ ลองแตกเป็นปัญหาย่อย ๆ แล้วแก้ทีละส่วน ปัญหาจะเล็กลงทันที" },
+      { title: "ตรรกะคมกริบ!", tip: "การใช้ If-Else ช่วยให้โปรแกรมตัดสินใจได้เองตามสถานการณ์ เช่นเดียวกับการเลือกเส้นทางที่เร็วที่สุด" }
+    ];
+
+    // =========================================================================
+    // 3. CHARACTER CREATOR OPTIONS & PIXEL SPRITE RENDERER
+    // =========================================================================
+    const HAIR_STYLES = [
+      { id: 0, name: "ผมสั้น" },
+      { id: 1, name: "ผมยาว" },
+      { id: 2, name: "ทวินเทล" },
+      { id: 3, name: "ผมฟู" },
+      { id: 4, name: "ผมบ๊อบ" },
+      { id: 5, name: "ผมตั้ง" },
+      { id: 6, name: "หางม้า" }
+    ];
+
+    const HAIR_COLORS = [
+      { hex: "#2d2224", name: "ดำ" },
+      { hex: "#7a4b2a", name: "น้ำตาล" },
+      { hex: "#f4c542", name: "ทอง" },
+      { hex: "#e04f4f", name: "แดง" },
+      { hex: "#4da6ff", name: "ฟ้า" },
+      { hex: "#9b6bff", name: "ม่วง" },
+      { hex: "#ff85b3", name: "ชมพู" },
+      { hex: "#4ccf89", name: "เขียว" }
+    ];
+
+    const OUTFITS = [
+      { id: "student", name: "ชุดนักเรียน", main: "#ffffff", sub: "#3b5998", accent: "#ff6b6b" },
+      { id: "adventurer", name: "นักผจญภัย", main: "#58b368", sub: "#8c5a3c", accent: "#ffd966" },
+      { id: "wizard", name: "พ่อมด", main: "#6f52ed", sub: "#44318d", accent: "#ffe066" },
+      { id: "armor", name: "ชุดเกราะ", main: "#a9b7c6", sub: "#5d6f82", accent: "#ff7b7b" },
+      { id: "hoodie", name: "เสื้อฮู้ด", main: "#ff9ec4", sub: "#ff6fa5", accent: "#fff3b8" }
+    ];
+
+    const ACCESSORIES = [
+      { id: "none", name: "ไม่มี" },
+      { id: "glasses", name: "แว่นตา" },
+      { id: "hat", name: "หมวก" },
+      { id: "bow", name: "โบว์" },
+      { id: "crown", name: "มงกุฎ" },
+      { id: "scarf", name: "ผ้าพันคอ" },
+      { id: "bag", name: "กระเป๋า" }
+    ];
+
+    let myChar = {
+      name: "นักผจญภัย",
+      hairStyle: 0,
+      hairColor: "#7a4b2a",
+      outfit: "adventurer",
+      accessory: "hat"
+    };
+
+    function randomCharConfig(defaultName) {
+      return {
+        name: defaultName,
+        hairStyle: Math.floor(Math.random() * HAIR_STYLES.length),
+        hairColor: HAIR_COLORS[Math.floor(Math.random() * HAIR_COLORS.length)].hex,
+        outfit: OUTFITS[Math.floor(Math.random() * OUTFITS.length)].id,
+        accessory: ACCESSORIES[Math.floor(Math.random() * ACCESSORIES.length)].id
+      };
+    }
+
+    function drawCharacterSprite(ctx, charCfg, x = 0, y = 0, scale = 1) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.scale(scale, scale);
+
+      const p = (px, py, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(px, py, w, h);
+      };
+
+      const ink = "#2b1d20";
+      const skin = "#ffe0c2";
+      const blush = "#ffb3ba";
+      const outfitObj = OUTFITS.find(o => o.id === charCfg.outfit) || OUTFITS[0];
+      const hCol = charCfg.hairColor || "#7a4b2a";
+
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(9, 27, 14, 3);
+
+      // Back hair
+      if (charCfg.hairStyle === 1) {
+        p(7, 10, 18, 12, ink); p(8, 11, 16, 10, hCol);
+      } else if (charCfg.hairStyle === 2) {
+        p(4, 9, 5, 11, ink); p(5, 10, 3, 9, hCol);
+        p(23, 9, 5, 11, ink); p(24, 10, 3, 9, hCol);
+      } else if (charCfg.hairStyle === 6) {
+        p(22, 8, 5, 9, ink); p(23, 9, 3, 7, hCol);
+      } else if (charCfg.hairStyle === 4) {
+        p(7, 10, 18, 8, ink); p(8, 11, 16, 6, hCol);
+      }
+
+      // Bag
+      if (charCfg.accessory === "bag") {
+        p(20, 18, 6, 8, ink); p(21, 19, 4, 6, "#c98a4b"); p(21, 20, 4, 1, "#ffe066");
+      }
+
+      // Boots
+      p(10, 25, 5, 4, ink); p(17, 25, 5, 4, ink);
+      p(11, 26, 3, 2, "#6b4423"); p(18, 26, 3, 2, "#6b4423");
+
+      // Body
+      p(9, 17, 14, 9, ink);
+      p(10, 18, 12, 7, outfitObj.main);
+      p(10, 22, 12, 3, outfitObj.sub);
+      if (outfitObj.id === "student") {
+        p(15, 18, 2, 4, outfitObj.accent);
+      } else if (outfitObj.id === "adventurer") {
+        p(10, 21, 12, 1, outfitObj.accent); p(15, 20, 2, 3, "#ffe066");
+      } else if (outfitObj.id === "wizard") {
+        p(15, 19, 2, 2, "#ffe066"); p(12, 22, 8, 1, "#ffe066");
+      } else if (outfitObj.id === "armor") {
+        p(12, 19, 8, 2, "#ffffff"); p(15, 18, 2, 6, outfitObj.accent);
+      } else if (outfitObj.id === "hoodie") {
+        p(13, 18, 6, 4, outfitObj.sub); p(12, 19, 1, 3, "#fff"); p(19, 19, 1, 3, "#fff");
+      }
+
+      // Scarf
+      if (charCfg.accessory === "scarf") {
+        p(9, 17, 14, 3, ink); p(10, 18, 12, 1, "#ff5e6c");
+        p(17, 18, 3, 5, ink); p(18, 19, 1, 3, "#ff5e6c");
+      }
+
+      // Head & face
+      p(8, 6, 16, 12, ink); p(9, 7, 14, 10, skin);
+      p(11, 11, 2, 3, ink); p(19, 11, 2, 3, ink);
+      p(11, 11, 1, 1, "#fff"); p(19, 11, 1, 1, "#fff");
+      p(10, 14, 2, 1, blush); p(20, 14, 2, 1, blush);
+      p(15, 14, 2, 1, "#b56565");
+
+      // Glasses
+      if (charCfg.accessory === "glasses") {
+        p(10, 10, 4, 4, "#3a2b2c"); p(11, 11, 2, 2, "rgba(180,235,255,0.75)");
+        p(18, 10, 4, 4, "#3a2b2c"); p(19, 11, 2, 2, "rgba(180,235,255,0.75)");
+        p(14, 11, 4, 1, "#3a2b2c");
+      }
+
+      // Front hair
+      if (charCfg.hairStyle === 3) {
+        p(6, 4, 20, 6, ink); p(7, 5, 18, 5, hCol);
+        p(6, 7, 3, 4, hCol); p(23, 7, 3, 4, hCol);
+      } else if (charCfg.hairStyle === 5) {
+        p(8, 5, 16, 5, ink); p(9, 6, 14, 4, hCol);
+        p(10, 2, 3, 4, hCol); p(15, 1, 3, 5, hCol); p(20, 3, 3, 3, hCol);
+      } else {
+        p(7, 5, 18, 5, ink); p(8, 6, 16, 3, hCol);
+        p(8, 9, 3, 2, hCol); p(21, 9, 3, 2, hCol); p(13, 9, 2, 1, hCol);
+      }
+
+      // Top accessories
+      if (charCfg.accessory === "hat") {
+        p(6, 4, 20, 3, ink); p(7, 5, 18, 1, "#d9822b");
+        p(10, 1, 12, 4, ink); p(11, 2, 10, 3, "#f4a261");
+      } else if (charCfg.accessory === "bow") {
+        p(12, 3, 8, 4, ink); p(13, 4, 2, 2, "#ff6fa5");
+        p(17, 4, 2, 2, "#ff6fa5"); p(15, 4, 2, 2, "#ffe066");
+      } else if (charCfg.accessory === "crown") {
+        p(10, 1, 12, 5, ink); p(11, 2, 2, 3, "#ffd93d");
+        p(15, 1, 2, 4, "#ffd93d"); p(19, 2, 2, 3, "#ffd93d");
+        p(11, 4, 10, 1, "#ff9f1c");
+      }
+
+      ctx.restore();
+    }
+
+    function renderPreviewCanvas() {
+      const c = document.getElementById("previewCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      drawCharacterSprite(ctx, myChar, 0, 0, 1);
+    }
+
+    function initCreatorUI() {
+      try {
+        const saved = localStorage.getItem("codeIslandChar");
+        if (saved) myChar = { ...myChar, ...JSON.parse(saved) };
+      } catch (e) {}
+
+      document.getElementById("playerNameInput").value = myChar.name;
+
+      const hairWrap = document.getElementById("hairStyleOptions");
+      hairWrap.innerHTML = HAIR_STYLES.map(h =>
+        `<button class="pill-btn ${myChar.hairStyle === h.id ? 'active' : ''}" data-hair="${h.id}">${h.name}</button>`
+      ).join("");
+      hairWrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          myChar.hairStyle = Number(btn.dataset.hair);
+          hairWrap.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPreviewCanvas();
+        });
+      });
+
+      const colWrap = document.getElementById("hairColorOptions");
+      colWrap.innerHTML = HAIR_COLORS.map(c =>
+        `<button class="color-swatch ${myChar.hairColor === c.hex ? 'active' : ''}" data-color="${c.hex}" title="${c.name}" style="background:${c.hex};"></button>`
+      ).join("");
+      colWrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          myChar.hairColor = btn.dataset.color;
+          colWrap.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPreviewCanvas();
+        });
+      });
+
+      const outWrap = document.getElementById("outfitOptions");
+      outWrap.innerHTML = OUTFITS.map(o =>
+        `<button class="pill-btn ${myChar.outfit === o.id ? 'active' : ''}" data-outfit="${o.id}">${o.name}</button>`
+      ).join("");
+      outWrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          myChar.outfit = btn.dataset.outfit;
+          outWrap.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPreviewCanvas();
+        });
+      });
+
+      const accWrap = document.getElementById("accessoryOptions");
+      accWrap.innerHTML = ACCESSORIES.map(a =>
+        `<button class="pill-btn ${myChar.accessory === a.id ? 'active' : ''}" data-acc="${a.id}">${a.name}</button>`
+      ).join("");
+      accWrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          myChar.accessory = btn.dataset.acc;
+          accWrap.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPreviewCanvas();
+        });
+      });
+
+      renderPreviewCanvas();
+    }
+
+    // =========================================================================
+    // 4. 100-TILE BOARD (10x10 Zigzag) + PIXEL ART SNAKES & LADDERS
+    // =========================================================================
+    const BOARD_COLS = 10;
+    const BOARD_ROWS = 10;
+    const TILE_W = 74;
+    const TILE_H = 70;
+    const BOARD_OFF_X = 80;
+    const BOARD_OFF_Y = 70;
+
+    // 7 Ladders (start -> end)
+    const LADDERS = {
+      3: 22,
+      8: 31,
+      19: 39,
+      28: 55,
+      46: 66,
+      62: 83,
+      74: 94
+    };
+
+    // 8 Pixel Snakes / Bugs (head -> tail)
+    const SNAKES = {
+      17: 6,
+      36: 14,
+      48: 26,
+      59: 37,
+      69: 49,
+      81: 60,
+      91: 70,
+      98: 77
+    };
+
+    // Quiz (?) and Crystal (💎) tiles across 1–100
+    const QUIZ_TILES = [5, 12, 24, 33, 42, 52, 64, 72, 85, 93];
+    const CRYSTAL_TILES = [9, 20, 35, 45, 58, 76, 88, 96];
+
+    function getTileCenter(num) {
+      const idx = num - 1;
+      const rowFromBottom = Math.floor(idx / BOARD_COLS);
+      const colInRow = idx % BOARD_COLS;
+      const col = (rowFromBottom % 2 === 0) ? colInRow : (BOARD_COLS - 1 - colInRow);
+      const row = (BOARD_ROWS - 1) - rowFromBottom;
+      return {
+        x: BOARD_OFF_X + col * TILE_W + TILE_W / 2,
+        y: BOARD_OFF_Y + row * TILE_H + TILE_H / 2,
+        col,
+        row
+      };
+    }
+
+    const islandDecor = {
+      flowers: [],
+      trees: [
+        { x: 38, y: 120, color: "#ff6b6b" },
+        { x: 40, y: 310, color: "#ffd93d" },
+        { x: 42, y: 500, color: "#ff85b3" },
+        { x: 40, y: 690, color: "#ff9f1c" },
+        { x: 862, y: 140, color: "#ff6b6b" },
+        { x: 860, y: 330, color: "#ff9f1c" },
+        { x: 862, y: 520, color: "#ffd93d" },
+        { x: 858, y: 700, color: "#ff85b3" }
+      ],
+      houses: [
+        { x: 18, y: 12, roof: "#e65c5c", wall: "#fff1d6" },
+        { x: 816, y: 12, roof: "#5b8def", wall: "#fff5e4" },
+        { x: 16, y: 760, roof: "#9c6ade", wall: "#fff0f6" },
+        { x: 814, y: 758, roof: "#f4b942", wall: "#fffbe6" }
+      ]
+    };
+
+    for (let i = 0; i < 60; i++) {
+      islandDecor.flowers.push({
+        x: Math.random() * 900,
+        y: Math.random() * 840,
+        c: ["#fff", "#ffe066", "#ff9ec4", "#b8f2ff"][i % 4]
+      });
+    }
+
+    let animTime = 0;
+
+    function drawPixelHouse(ctx, x, y, roofColor, wallColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(6, 48, 56, 8);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(8, 20, 48, 32);
+      ctx.fillStyle = wallColor;
+      ctx.fillRect(11, 23, 42, 26);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(26, 34, 12, 16);
+      ctx.fillStyle = "#b5763a";
+      ctx.fillRect(28, 36, 8, 13);
+      ctx.fillStyle = "#8ce0ff";
+      ctx.fillRect(14, 30, 8, 8);
+      ctx.fillRect(42, 30, 8, 8);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(2, 8, 60, 16);
+      ctx.fillStyle = roofColor;
+      ctx.fillRect(5, 11, 54, 10);
+      ctx.restore();
+    }
+
+    function drawPixelTree(ctx, x, y, fruitColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(-14, 16, 28, 7);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(-6, 2, 12, 18);
+      ctx.fillStyle = "#8c5a3c";
+      ctx.fillRect(-3, 4, 6, 14);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(-18, -22, 36, 26);
+      ctx.fillStyle = "#3ea855";
+      ctx.fillRect(-15, -19, 30, 20);
+      ctx.fillStyle = "#62cc6e";
+      ctx.fillRect(-12, -16, 24, 12);
+      ctx.fillStyle = fruitColor;
+      ctx.fillRect(-9, -9, 4, 4);
+      ctx.fillRect(5, -12, 4, 4);
+      ctx.fillRect(1, -3, 4, 4);
+      ctx.restore();
+    }
+
+    // Crisp Pixel-Art Ladder drawn on integer grid
+    function drawPixelLadder(ctx, startNum, endNum) {
+      const p1 = getTileCenter(startNum);
+      const p2 = getTileCenter(endNum);
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.floor(dist / 8);
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const halfW = 8;
+
+      const putBlock = (bx, by, size, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(bx / 2) * 2 - size / 2, Math.round(by / 2) * 2 - size / 2, size, size);
+      };
+
+      // Rungs first
+      for (let i = 2; i < steps - 1; i += 2) {
+        const t = i / steps;
+        const cx = p1.x + dx * t;
+        const cy = p1.y + dy * t;
+        for (let r = -halfW; r <= halfW; r += 3) {
+          putBlock(cx + nx * r, cy + ny * r, 6, "#2b1d20");
+          putBlock(cx + nx * r, cy + ny * r, 4, "#f4c87a");
+        }
+      }
+      // Side rails
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const cx = p1.x + dx * t;
+        const cy = p1.y + dy * t;
+        putBlock(cx + nx * halfW, cy + ny * halfW, 7, "#2b1d20");
+        putBlock(cx - nx * halfW, cy - ny * halfW, 7, "#2b1d20");
+        putBlock(cx + nx * halfW, cy + ny * halfW, 4, "#c9823c");
+        putBlock(cx - nx * halfW, cy - ny * halfW, 4, "#c9823c");
+      }
+    }
+
+    // Crisp Pixel-Art Snake drawn with blocky stepped S-curve segments
+    const SNAKE_PALETTES = [
+      { body: "#ff6b6b", stripe: "#ffe082", head: "#e64980" },
+      { body: "#a26bfa", stripe: "#d0bfff", head: "#7950f2" },
+      { body: "#4ecdc4", stripe: "#c3fae8", head: "#20c997" }
+    ];
+
+    function drawPixelSnake(ctx, headNum, tailNum, paletteIdx) {
+      const p1 = getTileCenter(headNum);
+      const p2 = getTileCenter(tailNum);
+      const pal = SNAKE_PALETTES[paletteIdx % SNAKE_PALETTES.length];
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      const segments = Math.max(12, Math.floor(dist / 7));
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      const snap = v => Math.round(v / 3) * 3;
+      const drawPix = (px, py, size, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(snap(px) - Math.floor(size / 2), snap(py) - Math.floor(size / 2), size, size);
+      };
+
+      // Body segments from tail to head
+      for (let i = segments; i >= 0; i--) {
+        const t = i / segments;
+        const wave = Math.sin(t * Math.PI * 3 + paletteIdx) * 12;
+        const cx = p1.x + dx * t + nx * wave;
+        const cy = p1.y + dy * t + ny * wave;
+        const sz = (i > segments - 3) ? 9 : 13; // taper tail
+        drawPix(cx, cy, sz + 4, "#2b1d20"); // dark pixel outline
+      }
+      for (let i = segments; i >= 0; i--) {
+        const t = i / segments;
+        const wave = Math.sin(t * Math.PI * 3 + paletteIdx) * 12;
+        const cx = p1.x + dx * t + nx * wave;
+        const cy = p1.y + dy * t + ny * wave;
+        const sz = (i > segments - 3) ? 9 : 13;
+        drawPix(cx, cy, sz, (i % 3 === 0) ? pal.stripe : pal.body);
+      }
+
+      // Crisp Pixel Snake Head at p1
+      const hx = snap(p1.x);
+      const hy = snap(p1.y);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(hx - 11, hy - 11, 22, 22);
+      ctx.fillStyle = pal.head;
+      ctx.fillRect(hx - 8, hy - 8, 16, 16);
+      // Eyes
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(hx - 6, hy - 5, 4, 4);
+      ctx.fillRect(hx + 2, hy - 5, 4, 4);
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(hx - 4, hy - 4, 2, 2);
+      ctx.fillRect(hx + 4, hy - 4, 2, 2);
+      // Tiny forked pixel tongue
+      ctx.fillStyle = "#ff4d6d";
+      ctx.fillRect(hx - 1, hy + 8, 2, 5);
+      ctx.fillRect(hx - 4, hy + 12, 2, 2);
+      ctx.fillRect(hx + 2, hy + 12, 2, 2);
+    }
+
+    function drawBoard(players, activeIdx) {
+      const canvas = document.getElementById("boardCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 1. Ocean background
+      ctx.fillStyle = "#64c2ff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      for (let i = 0; i < 18; i++) {
+        const rx = ((i * 113 + animTime * 16) % (W + 60)) - 30;
+        const ry = (i * 47) % H;
+        ctx.fillRect(rx, ry, 28, 4);
+      }
+
+      // 2. Island shore & vibrant grass
+      ctx.fillStyle = "#2b1d20";
+      ctx.fillRect(10, 10, W - 20, H - 20);
+      ctx.fillStyle = "#f4dc9e";
+      ctx.fillRect(14, 14, W - 28, H - 28);
+      ctx.fillStyle = "#76d16d";
+      ctx.fillRect(26, 26, W - 52, H - 52);
+
+      // Grass tile texture
+      for (let gx = 26; gx < W - 26; gx += 32) {
+        for (let gy = 26; gy < H - 26; gy += 32) {
+          if (((gx + gy) / 32) % 2 === 0) {
+            ctx.fillStyle = "rgba(255,255,255,0.08)";
+            ctx.fillRect(gx, gy, 32, 32);
+          }
+        }
+      }
+
+      // Stream & Pier decor
+      ctx.fillStyle = "#5cc0ff";
+      ctx.fillRect(826, 90, 22, 650);
+      ctx.fillStyle = "#c98a4b";
+      ctx.fillRect(36, 706, 46, 22);
+
+      // Flowers
+      islandDecor.flowers.forEach(f => {
+        if (f.x < 75 || f.x > 820 || f.y < 64 || f.y > 770) {
+          ctx.fillStyle = f.c;
+          ctx.fillRect(f.x, f.y, 4, 4);
+        }
+      });
+
+      // 3. Draw 100-tile grid (10x10 zigzag 1–100)
+      for (let num = 1; num <= 100; num++) {
+        const c = getTileCenter(num);
+        const tx = BOARD_OFF_X + c.col * TILE_W;
+        const ty = BOARD_OFF_Y + c.row * TILE_H;
+
+        // Alternate warm village path & cozy grass tones
+        let bg = ((c.row + c.col) % 2 === 0) ? "#fff4d9" : "#f7e3b5";
+        if (num === 1) bg = "#c8f7d9";
+        else if (num === 100) bg = "#ffe066";
+        else if (LADDERS[num]) bg = "#fff0b3";
+        else if (SNAKES[num]) bg = "#ffd6d6";
+        else if (QUIZ_TILES.includes(num)) bg = "#d6f0ff";
+        else if (CRYSTAL_TILES.includes(num)) bg = "#d8f8ff";
+
+        ctx.fillStyle = "#2b1d20";
+        ctx.fillRect(tx, ty, TILE_W, TILE_H);
+        ctx.fillStyle = bg;
+        ctx.fillRect(tx + 2, ty + 2, TILE_W - 4, TILE_H - 4);
+
+        // Tile highlight
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(tx + 2, ty + 2, TILE_W - 4, 4);
+
+        // Tile number
+        ctx.font = "bold 12px 'VT323', monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#2b1d20";
+        ctx.fillText(String(num), tx + 6, ty + 5);
+
+        // Tile Icon (Crisp Pixel Art Canvas Drawings)
+        const ix = tx + TILE_W - 22;
+        const iy = ty + TILE_H - 22;
+        if (num === 100) {
+          // Treasure Chest
+          ctx.fillStyle = "#181825"; ctx.fillRect(ix, iy + 2, 16, 13);
+          ctx.fillStyle = "#4f46e5"; ctx.fillRect(ix + 1, iy + 3, 14, 5);
+          ctx.fillStyle = "#d97706"; ctx.fillRect(ix + 1, iy + 8, 14, 6);
+          ctx.fillStyle = "#facc15"; ctx.fillRect(ix + 1, iy + 7, 14, 2);
+          ctx.fillStyle = "#fef08a"; ctx.fillRect(ix + 7, iy + 6, 2, 4);
+        } else if (CRYSTAL_TILES.includes(num)) {
+          // Blue Diamond Crystal
+          ctx.fillStyle = "#181825"; ctx.fillRect(ix + 2, iy + 2, 12, 12);
+          ctx.fillStyle = "#a8f0ff"; ctx.fillRect(ix + 3, iy + 3, 10, 4);
+          ctx.fillStyle = "#2cc5ff"; ctx.fillRect(ix + 3, iy + 7, 10, 4);
+          ctx.fillStyle = "#0095e8"; ctx.fillRect(ix + 5, iy + 11, 6, 2);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(ix + 4, iy + 4, 2, 2);
+        } else if (QUIZ_TILES.includes(num)) {
+          // Gold Coin with '?'
+          ctx.fillStyle = "#181825"; ctx.fillRect(ix + 2, iy + 2, 12, 12);
+          ctx.fillStyle = "#fcc419"; ctx.fillRect(ix + 3, iy + 3, 10, 10);
+          ctx.fillStyle = "#d9480f"; ctx.font = "bold 11px 'VT323', monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("?", ix + 8, iy + 8);
+        } else if (num === 1) {
+          ctx.font = "16px sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("🚩", tx + TILE_W - 6, ty + TILE_H - 4);
+        } else if (LADDERS[num]) {
+          ctx.font = "15px sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("🪜", tx + TILE_W - 6, ty + TILE_H - 4);
+        } else if (SNAKES[num]) {
+          // Tiny Sword warning for Debug challenge
+          ctx.fillStyle = "#181825"; ctx.fillRect(ix + 10, iy + 2, 4, 4);
+          ctx.fillStyle = "#e04f4f"; ctx.fillRect(ix + 6, iy + 6, 6, 6);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(ix + 11, iy + 3, 2, 2);
+        }
+      }
+
+      // 4. Pixel Ladders
+      Object.entries(LADDERS).forEach(([start, end]) => {
+        drawPixelLadder(ctx, Number(start), Number(end));
+      });
+
+      // 5. Pixel Snakes
+      Object.entries(SNAKES).forEach(([head, tail], i) => {
+        drawPixelSnake(ctx, Number(head), Number(tail), i);
+      });
+
+      // 6. Houses & Trees
+      islandDecor.houses.forEach(h => drawPixelHouse(ctx, h.x, h.y, h.roof, h.wall));
+      islandDecor.trees.forEach(t => drawPixelTree(ctx, t.x, t.y, t.color));
+
+      // 7. Group players by tile to stagger sprites & nameplates cleanly (NO OVERLAP!)
+      const tileGroups = {};
+      players.forEach((pl, idx) => {
+        if (!tileGroups[pl.pos]) tileGroups[pl.pos] = [];
+        tileGroups[pl.pos].push({ pl, idx });
+      });
+
+      const placedTags = []; // Track drawn tag boxes for extra anti-overlap
+
+      players.forEach((pl, idx) => {
+        const c = getTileCenter(pl.pos);
+        const group = tileGroups[pl.pos];
+        const posInGroup = group.findIndex(g => g.idx === idx);
+        const count = group.length;
+
+        // Neat grid/diagonal offsets inside tile
+        let offX = 0, offY = 0;
+        if (count === 2) {
+          offX = posInGroup === 0 ? -15 : 15;
+          offY = posInGroup === 0 ? -6 : 8;
+        } else if (count === 3) {
+          const offs = [[-16, -8], [16, -8], [0, 10]];
+          offX = offs[posInGroup][0];
+          offY = offs[posInGroup][1];
+        } else if (count >= 4) {
+          const offs = [[-16, -9], [16, -9], [-16, 10], [16, 10]];
+          offX = offs[posInGroup % 4][0];
+          offY = offs[posInGroup % 4][1];
+        }
+
+        const hop = pl.hopOffset || 0;
+        const idleBob = (idx === activeIdx && !isBusy) ? Math.sin(animTime * 6) * 2.5 : 0;
+        const scale = count >= 2 ? 0.96 : 1.15;
+        const spriteSize = 32 * scale;
+        const px = c.x + offX - spriteSize / 2;
+        const py = c.y + offY - spriteSize / 2 - 4 - hop + idleBob;
+
+        if (idx === activeIdx) {
+          ctx.fillStyle = "rgba(255, 230, 80, 0.75)";
+          ctx.beginPath();
+          ctx.ellipse(c.x + offX, c.y + offY + 12, 14, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawCharacterSprite(ctx, pl.char, px, py, scale);
+
+        // Compact non-overlapping nameplate
+        ctx.font = "bold 10px 'Prompt', 'Kanit', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const label = pl.char.name.slice(0, 7);
+        const tw = ctx.measureText(label).width + 8;
+        const th = 14;
+        let tagX = c.x + offX - tw / 2;
+        let tagY = py - th - 2;
+
+        // Push up vertically if colliding with another already-placed tag
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const hit = placedTags.some(t =>
+            tagX < t.x + t.w + 2 &&
+            tagX + tw + 2 > t.x &&
+            tagY < t.y + t.h + 1 &&
+            tagY + th + 1 > t.y
+          );
+          if (!hit) break;
+          tagY -= (th + 2);
+        }
+        // Keep inside canvas
+        tagX = Math.max(4, Math.min(W - tw - 4, tagX));
+        tagY = Math.max(4, tagY);
+        placedTags.push({ x: tagX, y: tagY, w: tw, h: th });
+
+        ctx.fillStyle = (idx === activeIdx) ? "rgba(255, 245, 165, 0.96)" : "rgba(255, 253, 245, 0.9)";
+        ctx.strokeStyle = "#2b1d20";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(tagX, tagY, tw, th);
+        ctx.strokeRect(tagX, tagY, tw, th);
+        ctx.fillStyle = "#2b1d20";
+        ctx.fillText(label, tagX + tw / 2, tagY + th / 2 + 0.5);
+
+        // Speech bubble
+        if (pl.bubble && Date.now() < pl.bubbleUntil) {
+          const btw = ctx.measureText(pl.bubble).width + 10;
+          const bx = Math.max(4, Math.min(W - btw - 4, c.x + offX - btw / 2));
+          const by = Math.max(4, tagY - 17);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(bx, by, btw, 15);
+          ctx.strokeRect(bx, by, btw, 15);
+          ctx.fillStyle = "#2b1d20";
+          ctx.fillText(pl.bubble, bx + btw / 2, by + 8);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. DICE RENDERER (Sidebar + Fullscreen Hero Overlay)
+    // =========================================================================
+    const DICE_PIPS = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function renderDiceToEl(el, val) {
+      const active = DICE_PIPS[val] || [4];
+      let html = "";
+      for (let i = 0; i < 9; i++) {
+        if (active.includes(i)) {
+          html += `<span class="pip ${val === 1 ? 'red' : ''}"></span>`;
+        } else {
+          html += `<span></span>`;
+        }
+      }
+      el.innerHTML = html;
+    }
+
+    function renderDice(val) {
+      renderDiceToEl(document.getElementById("diceBox"), val);
+    }
+
+    async function showFullscreenDiceRoll(playerName, finalRoll) {
+      const overlay = document.getElementById("diceOverlay");
+      const hero = document.getElementById("diceHero");
+      const title = document.getElementById("diceOverlayTitle");
+      const result = document.getElementById("diceOverlayResult");
+
+      title.textContent = `🎲 ${playerName} กำลังทอยลูกเต๋า...`;
+      result.textContent = "ลุ้น ๆ ๆ ...";
+      hero.classList.remove("landed");
+      hero.classList.add("rolling");
+      overlay.classList.add("open");
+
+      // Dramatic rapid cycling
+      const cycles = 14;
+      for (let i = 0; i < cycles; i++) {
+        const randFace = Math.floor(Math.random() * 6) + 1;
+        renderDiceToEl(hero, randFace);
+        sfx.diceTick(i);
+        const delay = 65 + Math.floor(i * 6); // slows down slightly for suspense
+        await new Promise(r => setTimeout(r, delay));
+      }
+
+      // Land on final result
+      hero.classList.remove("rolling");
+      hero.classList.add("landed");
+      renderDiceToEl(hero, finalRoll);
+      renderDice(finalRoll);
+      sfx.diceLand();
+      result.textContent = `🎉 ได้ ${finalRoll} แต้ม!`;
+
+      // Freeze ~1.05s so player enjoys the reveal
+      await new Promise(r => setTimeout(r, 1050));
+
+      overlay.classList.remove("open");
+      await new Promise(r => setTimeout(r, 200));
+    }
+
+    // =========================================================================
+    // 6. GAME STATE & MULTIPLAYER
+    // =========================================================================
+    let gameMode = "solo";
+    let botCount = 1;
+    let localCount = 2;
+
+    let players = [];
+    let currentTurn = 0;
+    let isBusy = false;
+    let gameEnded = false;
+    let rafId = null;
+
+    let peer = null;
+    let peerConn = null;
+    let isHost = false;
+    let myPeerIndex = 0;
+    let onlineRoomId = "";
+
+    function addLog(msg) {
+      const log = document.getElementById("gameLog");
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.textContent = msg;
+      log.prepend(div);
+    }
+
+    function setBubble(playerIdx, text, ms = 2200) {
+      if (!players[playerIdx]) return;
+      players[playerIdx].bubble = text;
+      players[playerIdx].bubbleUntil = Date.now() + ms;
+    }
+
+    function updateSidebar() {
+      const list = document.getElementById("playersList");
+      list.innerHTML = "";
+      players.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "player-card" + (idx === currentTurn ? " active-turn" : "");
+        card.innerHTML = `
+          <canvas class="player-mini-canvas" width="32" height="32"></canvas>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${p.char.name} ${p.isBot ? '🤖' : ''}
+            </div>
+            <div style="font-size:0.78rem; opacity:0.9; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span>ช่อง <strong>${p.pos}</strong></span>
+              <span>${PX_SVG.diamond(13)} ${p.crystals}</span>
+              <span>${PX_SVG.shield(13)} ${p.debugged}</span>
+              ${renderHeartsHTML(Math.max(0, 3 - (p.snakeHits || 0)), 3)}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+        const mini = card.querySelector("canvas");
+        drawCharacterSprite(mini.getContext("2d"), p.char, 0, 0, 1);
+      });
+
+      const cur = players[currentTurn];
+      document.getElementById("turnBanner").textContent = `ตาของ: ${cur ? cur.char.name : '-'}`;
+
+      const canRoll = !isBusy && !gameEnded && cur && !cur.isBot &&
+        (gameMode !== "online" || currentTurn === myPeerIndex);
+      document.getElementById("btnRollDice").disabled = !canRoll;
+    }
+
+    function buildPlayers() {
+      myChar.name = document.getElementById("playerNameInput").value.trim() || "นักผจญภัย";
+      players = [];
+
+      if (gameMode === "solo") {
+        players.push({ char: { ...myChar }, pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0 });
+        const botNames = ["บอทไพธอน", "บอทจาวา", "บอทสแครช"];
+        for (let i = 0; i < botCount; i++) {
+          players.push({
+            char: randomCharConfig(botNames[i]),
+            pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: true, hopOffset: 0
+          });
+        }
+      } else if (gameMode === "local") {
+        players.push({ char: { ...myChar }, pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0 });
+        for (let i = 1; i < localCount; i++) {
+          const inp = document.getElementById(`localName${i}`);
+          const nm = inp ? inp.value.trim() || `ผู้เล่น${i + 1}` : `ผู้เล่น${i + 1}`;
+          players.push({
+            char: randomCharConfig(nm),
+            pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0
+          });
+        }
+      } else if (gameMode === "online") {
+        if (players.length < 2) {
+          players = [{ char: { ...myChar }, pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0 }];
+        }
+      }
+    }
+
+    function startBoardLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      const loop = () => {
+        animTime += 0.016;
+        drawBoard(players, currentTurn);
+        rafId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function startGame() {
+      if (gameMode !== "online") {
+        buildPlayers();
+      } else if (!peerConn || !peerConn.open) {
+        document.getElementById("onlineStatus").textContent = "กรุณาสร้างห้องหรือเข้าห้องออนไลน์ก่อนเริ่มครับ";
+        return;
+      }
+
+      currentTurn = 0;
+      isBusy = false;
+      gameEnded = false;
+      document.getElementById("gameLog").innerHTML = "";
+      document.getElementById("screenSetup").classList.remove("active");
+      document.getElementById("screenGame").classList.add("active");
+      document.getElementById("btnBackMenu").style.display = "inline-flex";
+
+      const badge = document.getElementById("onlineRoomBadge");
+      if (gameMode === "online") {
+        badge.style.display = "block";
+        badge.textContent = `🌐 ห้อง: ${onlineRoomId} (${isHost ? 'หัวห้อง' : 'ผู้เข้าร่วม'})`;
+      } else {
+        badge.style.display = "none";
+      }
+
+      renderDice(1);
+      addLog("🏝️ ยินดีต้อนรับสู่ CODE ISLAND (100 ช่อง)! เริ่มทอยเต๋าได้เลย");
+      updateSidebar();
+      startBoardLoop();
+    }
+
+    function openQuizModal({ badge, topic, title, desc, choices, ans, explain, onDone }) {
+      const modal = document.getElementById("modalQuiz");
+      document.getElementById("quizBadge").textContent = badge;
+      document.getElementById("quizTopic").textContent = topic;
+      document.getElementById("quizTitle").textContent = title;
+      document.getElementById("quizDesc").textContent = desc;
+      const optWrap = document.getElementById("quizOptions");
+      const fb = document.getElementById("quizFeedback");
+      const btnCont = document.getElementById("btnQuizContinue");
+
+      fb.style.display = "none";
+      btnCont.style.display = "none";
+      optWrap.innerHTML = "";
+
+      if (!choices) {
+        btnCont.style.display = "inline-flex";
+        btnCont.onclick = () => {
+          sfx.click();
+          modal.classList.remove("open");
+          onDone && onDone(true);
+        };
+      } else {
+        let answered = false;
+        choices.forEach((ch, idx) => {
+          const b = document.createElement("button");
+          b.className = "quiz-option";
+          b.textContent = `${String.fromCharCode(65 + idx)}. ${ch}`;
+          b.onclick = () => {
+            if (answered) return;
+            answered = true;
+            const isCorrect = idx === ans;
+            optWrap.querySelectorAll("button").forEach((ob, i) => {
+              ob.disabled = true;
+              if (i === ans) ob.classList.add("correct");
+              else if (i === idx && !isCorrect) ob.classList.add("wrong");
+            });
+            fb.style.display = "block";
+            if (isCorrect) {
+              sfx.correct();
+              fb.style.background = "#dcffe6";
+              fb.innerHTML = `<strong>✅ ถูกต้อง!</strong> ${explain}`;
+            } else {
+              sfx.wrong();
+              fb.style.background = "#ffe0e0";
+              fb.innerHTML = `<strong>❌ ยังไม่ถูกนะ</strong> เฉลย: ${explain}`;
+            }
+            btnCont.style.display = "inline-flex";
+            btnCont.onclick = () => {
+              sfx.click();
+              modal.classList.remove("open");
+              onDone && onDone(isCorrect);
+            };
+          };
+          optWrap.appendChild(b);
+        });
+      }
+
+      modal.classList.add("open");
+    }
+
+    function sendOnlineState(extra = {}) {
+      if (gameMode === "online" && peerConn && peerConn.open) {
+        peerConn.send({
+          type: "state",
+          players: players.map(p => ({ ...p, bubble: "", hopOffset: 0 })),
+          currentTurn,
+          ...extra
+        });
+      }
+    }
+
+    async function walkSlowlyWithHop(p, target) {
+      while (p.pos < target) {
+        p.pos++;
+        sfx.step();
+        updateSidebar();
+        // Gentle hop arc over ~480ms
+        const hopFrames = [0, 7, 11, 7, 0];
+        for (const h of hopFrames) {
+          p.hopOffset = h;
+          await new Promise(r => setTimeout(r, 95));
+        }
+        p.hopOffset = 0;
+      }
+    }
+
+    async function performRoll(forcedRoll = null) {
+      if (isBusy || gameEnded) return;
+      isBusy = true;
+      updateSidebar();
+
+      const p = players[currentTurn];
+      const roll = forcedRoll || (Math.floor(Math.random() * 6) + 1);
+
+      if (gameMode === "online" && forcedRoll === null && peerConn && peerConn.open) {
+        peerConn.send({ type: "roll", roll });
+      }
+
+      // 1. Fullscreen dramatic dice overlay
+      await showFullscreenDiceRoll(p.char.name, roll);
+
+      addLog(`🎲 ${p.char.name} ทอยได้ ${roll} แต้ม!`);
+      setBubble(currentTurn, `ได้ ${roll}!`, 1800);
+
+      // 2. Slower step-by-step walking animation (~475ms per tile)
+      const target = Math.min(100, p.pos + roll);
+      await walkSlowlyWithHop(p, target);
+
+      if (p.pos >= 100) {
+        finishGame(currentTurn);
+        return;
+      }
+
+      // 3. Handle tile event
+      await handleTileEvent(p);
+
+      // 4. Next turn
+      if (!gameEnded) {
+        currentTurn = (currentTurn + 1) % players.length;
+        isBusy = false;
+        updateSidebar();
+        if (gameMode === "online" && forcedRoll === null) {
+          sendOnlineState();
+        }
+        if (players[currentTurn] && players[currentTurn].isBot) {
+          setTimeout(() => performRoll(), 900);
+        }
+      }
+    }
+
+    function handleTileEvent(p) {
+      return new Promise(resolve => {
+        const pos = p.pos;
+
+        if (LADDERS[pos]) {
+          const dest = LADDERS[pos];
+          sfx.ladder();
+          const tip = LADDER_TIPS[Math.floor(Math.random() * LADDER_TIPS.length)];
+          addLog(`🪜 ${p.char.name} เจอทางลัดโค้ด! ขึ้นช่อง ${pos} → ${dest}`);
+          setBubble(currentTurn, "ขึ้นทางลัด! 🪜", 2000);
+          p.pos = dest;
+          p.crystals += 1;
+          updateSidebar();
+          if (p.isBot) {
+            setTimeout(resolve, 650);
+          } else {
+            openQuizModal({
+              badge: "🪜 ทางลัดโค้ด (+1💎)",
+              topic: "การ์ดความรู้",
+              title: tip.title,
+              desc: tip.tip,
+              onDone: () => resolve()
+            });
+          }
+          return;
+        }
+
+        if (CRYSTAL_TILES.includes(pos)) {
+          sfx.crystal();
+          p.crystals += 3;
+          addLog(`💎 ${p.char.name} เก็บคริสตัลได้ +3 ดวง!`);
+          setBubble(currentTurn, "+3 คริสตัล! 💎", 2000);
+          updateSidebar();
+          setTimeout(resolve, 650);
+          return;
+        }
+
+        if (SNAKES[pos]) {
+          const tail = SNAKES[pos];
+          if (p.isBot) {
+            if (Math.random() > 0.5) {
+              p.debugged++;
+              p.correct++;
+              addLog(`🛡️ ${p.char.name} (บอท) Debug สำเร็จ! ไม่ตกจากช่อง ${pos}`);
+            } else {
+              p.pos = tail;
+              sfx.snake();
+              addLog(`🐍 ${p.char.name} (บอท) โดนงูพิกเซล ลื่นลงช่อง ${pos} → ${tail}`);
+            }
+            updateSidebar();
+            setTimeout(resolve, 750);
+            return;
+          }
+
+          const qObj = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+          openQuizModal({
+            badge: "🐍 กับดักงูพิกเซล! (Debug กันงู)",
+            topic: qObj.topic,
+            title: `ตอบถูกจะไม่ตกจากช่อง ${pos}!`,
+            desc: qObj.q,
+            choices: qObj.choices,
+            ans: qObj.ans,
+            explain: qObj.explain,
+            onDone: (ok) => {
+              if (ok) {
+                p.correct++;
+                p.debugged++;
+                p.crystals += 2;
+                addLog(`🛡️ ${p.char.name} Debug สำเร็จ! กันงูได้ (+2 คริสตัล)`);
+                setBubble(currentTurn, "แก้บั๊กได้! 🛡️", 2000);
+              } else {
+                sfx.snake();
+                p.snakeHits = (p.snakeHits || 0) + 0.5;
+                p.pos = tail;
+                addLog(`🐍 ${p.char.name} ลื่นลงตามงูจากช่อง ${pos} → ${tail}`);
+                setBubble(currentTurn, "อ๊าก! ตกบั๊ก 🐍", 2000);
+              }
+              updateSidebar();
+              resolve();
+            }
+          });
+          return;
+        }
+
+        if (QUIZ_TILES.includes(pos)) {
+          if (p.isBot) {
+            if (Math.random() > 0.45) {
+              p.crystals += 2;
+              p.correct++;
+              addLog(`❓ ${p.char.name} (บอท) ตอบคำถามถูก +2💎`);
+            }
+            updateSidebar();
+            setTimeout(resolve, 550);
+            return;
+          }
+
+          const qObj = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+          openQuizModal({
+            badge: "❓ ช่องคำถาม (+2💎)",
+            topic: qObj.topic,
+            title: "ภารกิจวิทยาการคำนวณ ม.1",
+            desc: qObj.q,
+            choices: qObj.choices,
+            ans: qObj.ans,
+            explain: qObj.explain,
+            onDone: (ok) => {
+              if (ok) {
+                p.correct++;
+                p.crystals += 2;
+                addLog(`✅ ${p.char.name} ตอบถูก! ได้ +2 คริสตัล`);
+                setBubble(currentTurn, "เก่งมาก! +2💎", 2000);
+              } else {
+                addLog(`❌ ${p.char.name} ตอบยังไม่ถูก ลองใหม่รอบหน้านะ`);
+              }
+              updateSidebar();
+              resolve();
+            }
+          });
+          return;
+        }
+
+        resolve();
+      });
+    }
+
+    function finishGame(winnerIdx) {
+      gameEnded = true;
+      isBusy = false;
+      sfx.win();
+      const winner = players[winnerIdx];
+      document.getElementById("winTrophyIcon").innerHTML = PX_SVG.trophy(56);
+      document.getElementById("winTitle").textContent = `VICTORY • ${winner.char.name}!`;
+      document.getElementById("winSubtitle").textContent = `เดินทางถึงหีบสมบัติช่อง 100 สำเร็จ!`;
+
+      const sorted = [...players].sort((a, b) => (b.pos - a.pos) || (b.crystals - a.crystals));
+      document.getElementById("winScores").innerHTML = sorted.map((pl, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border:3px solid #181825; border-radius:4px; background:${i === 0 ? '#fff5b8' : '#fff'};">
+          <strong style="display:flex; align-items:center; gap:6px;">${i === 0 ? PX_SVG.coin(16) : ''} ${i + 1}. ${pl.char.name}</strong>
+          <span style="display:flex; align-items:center; gap:6px;">ช่อง ${pl.pos} • ${PX_SVG.diamond(14)} ${pl.crystals} • ${PX_SVG.shield(14)} ${pl.debugged}</span>
+        </div>
+      `).join("");
+
+      const badges = [`${PX_SVG.chest(16)} นักสำรวจเกาะโค้ด`];
+      if (winner.crystals >= 5) badges.push(`${PX_SVG.diamond(16)} นักสะสมคริสตัล`);
+      if (winner.debugged >= 1) badges.push(`${PX_SVG.shield(16)} มือปราบบั๊ก`);
+      if (winner.correct >= 2) badges.push(`${PX_SVG.potionBlue(16)} เซียนวิทยาการคำนวณ`);
+
+      document.getElementById("winBadges").innerHTML = badges.map(b => `<span class="badge-item">${b}</span>`).join("");
+      document.getElementById("modalWin").classList.add("open");
+      updateSidebar();
+    }
+
+    // =========================================================================
+    // 7. PEERJS ONLINE HELPERS
+    // =========================================================================
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "CODE";
+      for (let i = 0; i < 3; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function bindPeerConnection(conn) {
+      peerConn = conn;
+      conn.on("data", data => {
+        if (data.type === "hello") {
+          if (isHost) {
+            players = [
+              { char: { ...myChar }, pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0 },
+              { char: data.char, pos: 1, crystals: 0, correct: 0, debugged: 0, isBot: false, hopOffset: 0 }
+            ];
+            conn.send({ type: "ready", players });
+            document.getElementById("onlineStatus").textContent = `✅ เพื่อน (${data.char.name}) เข้าห้องแล้ว! กดเริ่มผจญภัยได้เลย`;
+          }
+        } else if (data.type === "ready") {
+          players = data.players;
+          document.getElementById("onlineStatus").textContent = `✅ เชื่อมต่อกับหัวห้อง (${players[0].char.name}) สำเร็จ! กดเริ่มผจญภัยได้เลย`;
+        } else if (data.type === "roll") {
+          performRoll(data.roll);
+        } else if (data.type === "state") {
+          players = data.players;
+          currentTurn = data.currentTurn;
+          isBusy = false;
+          updateSidebar();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      initCreatorUI();
+
+      // Inject crisp pixel art icons into top HUD & buttons
+      const goalIcon = document.getElementById("legendGoalIcon");
+      if (goalIcon) goalIcon.innerHTML = PX_SVG.chest(18);
+      const legend = document.getElementById("boardLegend");
+      if (legend) {
+        legend.innerHTML = `
+          <span class="tag-pill" style="background:#ffe082; display:inline-flex; align-items:center; gap:4px;">${PX_SVG.mushroom(14)} บันไดโค้ด</span>
+          <span class="tag-pill" style="background:#ff9e9e; display:inline-flex; align-items:center; gap:4px;">${PX_SVG.sword(14)} งูพิกเซล (Debug)</span>
+          <span class="tag-pill" style="background:#fff3bf; display:inline-flex; align-items:center; gap:4px;">${PX_SVG.coin(14)} คำถาม</span>
+          <span class="tag-pill" style="background:#d0f0ff; display:inline-flex; align-items:center; gap:4px;">${PX_SVG.diamond(14)} คริสตัล</span>
+          <span class="tag-pill" style="background:#e9ecef; display:inline-flex; align-items:center; gap:4px;">${PX_SVG.apple(14)} เกาะฟาร์ม</span>
+        `;
+      }
+
+      document.getElementById("playerNameInput").addEventListener("input", e => {
+        myChar.name = e.target.value;
+      });
+
+      document.getElementById("btnRandomChar").addEventListener("click", () => {
+        sfx.click();
+        const nm = document.getElementById("playerNameInput").value.trim() || "นักผจญภัย";
+        myChar = randomCharConfig(nm);
+        try { localStorage.setItem("codeIslandChar", JSON.stringify(myChar)); } catch (e) {}
+        initCreatorUI();
+      });
+
+      document.getElementById("btnSaveChar").addEventListener("click", () => {
+        sfx.correct();
+        myChar.name = document.getElementById("playerNameInput").value.trim() || "นักผจญภัย";
+        try { localStorage.setItem("codeIslandChar", JSON.stringify(myChar)); } catch (e) {}
+        const toast = document.getElementById("saveToast");
+        toast.textContent = "✅ บันทึกตัวละครเรียบร้อย!";
+        setTimeout(() => toast.textContent = "", 2000);
+      });
+
+      document.querySelectorAll(".mode-card").forEach(card => {
+        card.addEventListener("click", () => {
+          sfx.click();
+          document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
+          card.classList.add("active");
+          gameMode = card.dataset.mode;
+          document.getElementById("modeConfigSolo").style.display = gameMode === "solo" ? "flex" : "none";
+          document.getElementById("modeConfigLocal").style.display = gameMode === "local" ? "flex" : "none";
+          document.getElementById("modeConfigOnline").style.display = gameMode === "online" ? "flex" : "none";
+        });
+      });
+
+      document.querySelectorAll("#modeConfigSolo .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          document.querySelectorAll("#modeConfigSolo .pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          botCount = Number(btn.dataset.bots);
+        });
+      });
+
+      function renderLocalNameInputs() {
+        const wrap = document.getElementById("localNamesContainer");
+        let html = "";
+        for (let i = 1; i < localCount; i++) {
+          html += `<input type="text" id="localName${i}" class="text-input" style="font-size:0.9rem; padding:6px 10px;" value="ผู้เล่น${i + 1}" maxlength="12" />`;
+        }
+        wrap.innerHTML = html;
+      }
+      renderLocalNameInputs();
+
+      document.querySelectorAll("#modeConfigLocal .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          sfx.click();
+          document.querySelectorAll("#modeConfigLocal .pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          localCount = Number(btn.dataset.locals);
+          renderLocalNameInputs();
+        });
+      });
+
+      document.getElementById("btnCreateRoom").addEventListener("click", () => {
+        sfx.click();
+        if (typeof Peer === "undefined") {
+          document.getElementById("onlineStatus").textContent = "ไม่สามารถโหลด PeerJS ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
+          return;
+        }
+        myChar.name = document.getElementById("playerNameInput").value.trim() || "หัวห้อง";
+        onlineRoomId = generateRoomCode();
+        isHost = true;
+        myPeerIndex = 0;
+        document.getElementById("onlineStatus").textContent = `⏳ กำลังสร้างห้อง ${onlineRoomId}...`;
+        peer = new Peer(onlineRoomId);
+        peer.on("open", id => {
+          document.getElementById("onlineStatus").innerHTML = `🏠 สร้างห้องสำเร็จ! รหัสห้อง: <strong style="color:#d6336c;">${id}</strong>`;
+        });
+        peer.on("connection", conn => bindPeerConnection(conn));
+        peer.on("error", err => {
+          document.getElementById("onlineStatus").textContent = `⚠️ เกิดข้อผิดพลาด PeerJS: ${err.type}`;
+        });
+      });
+
+      document.getElementById("btnJoinRoom").addEventListener("click", () => {
+        sfx.click();
+        const code = document.getElementById("joinRoomInput").value.trim().toUpperCase();
+        if (!code) return;
+        myChar.name = document.getElementById("playerNameInput").value.trim() || "ผู้เล่นออนไลน์";
+        onlineRoomId = code;
+        isHost = false;
+        myPeerIndex = 1;
+        document.getElementById("onlineStatus").textContent = `⏳ กำลังเชื่อมต่อห้อง ${code}...`;
+        peer = new Peer();
+        peer.on("open", () => {
+          const conn = peer.connect(code);
+          bindPeerConnection(conn);
+          conn.on("open", () => conn.send({ type: "hello", char: { ...myChar } }));
+        });
+        peer.on("error", err => {
+          document.getElementById("onlineStatus").textContent = `⚠️ ไม่พบห้องหรือเชื่อมต่อไม่สำเร็จ (${err.type})`;
+        });
+      });
+
+      document.getElementById("btnStartGame").addEventListener("click", () => {
+        sfx.click();
+        startGame();
+      });
+
+      document.getElementById("btnRollDice").addEventListener("click", () => performRoll());
+
+      document.getElementById("btnSound").addEventListener("click", e => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? "🔊 เสียง: เปิด" : "🔇 เสียง: ปิด";
+        if (soundEnabled) sfx.click();
+      });
+
+      document.getElementById("btnGuide").addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("modalGuide").classList.add("open");
+      });
+      document.getElementById("btnCloseGuide").addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("modalGuide").classList.remove("open");
+      });
+
+      document.getElementById("btnBackMenu").addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("screenGame").classList.remove("active");
+        document.getElementById("screenSetup").classList.add("active");
+        document.getElementById("btnBackMenu").style.display = "none";
+      });
+
+      document.getElementById("btnPlayAgain").addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("modalWin").classList.remove("open");
+        startGame();
+      });
+      document.getElementById("btnWinMenu").addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("modalWin").classList.remove("open");
+        document.getElementById("screenGame").classList.remove("active");
+        document.getElementById("screenSetup").classList.add("active");
+        document.getElementById("btnBackMenu").style.display = "none";
+      });
+    });
+  </script>
 </body>
 </html>
